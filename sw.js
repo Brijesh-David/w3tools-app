@@ -13,12 +13,33 @@ const SHELL = [
 ];
 const FONTS = ['gujarati', 'latin'].flatMap(script => [400, 600, 700].map(weight => `/vendor/fonts/hind-vadodara-${script}-${weight}-normal.woff2`));
 
+// A missing file is answered with the home page, which must never be saved in its place
+const usable = (response, isPage) => response.ok && response.type === 'basic' && !response.redirected
+    && isPage === (response.headers.get('content-type') || '').includes('text/html');
+
+// Saves every file of the app, but only when all of them arrived well. While a new version spreads
+// over the servers some files can be missing, and a half-saved app would not open offline.
+async function saveShell() {
+    const files = await Promise.all(SHELL.map(async url => {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!usable(response, url === '/')) throw new Error(`Not ready: ${url}`);
+        return [url, response];
+    }));
+    const cache = await caches.open(APP);
+    await Promise.all(files.map(([url, response]) => cache.put(url, response)));
+}
+
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
-        await (await caches.open(APP)).addAll(SHELL.map(url => new Request(url, { cache: 'reload' })));
+        await saveShell();
         await (await caches.open(VENDOR)).addAll(FONTS);
         await self.skipWaiting();
     })());
+});
+
+// The page asks for this each time the app starts, so that the saved files all have the same age
+self.addEventListener('message', event => {
+    if (event.data === 'refresh') event.waitUntil(saveShell().catch(() => { /* offline: keep what we have */ }));
 });
 
 self.addEventListener('activate', event => {
@@ -27,10 +48,6 @@ self.addEventListener('activate', event => {
         await self.clients.claim();
     })());
 });
-
-// A missing file is answered with the home page, which must never be saved in its place
-const usable = (response, isPage) => response.ok && response.type === 'basic' && !response.redirected
-    && isPage === (response.headers.get('content-type') || '').includes('text/html');
 
 async function fromVendor(event) {
     const cache = await caches.open(VENDOR);
