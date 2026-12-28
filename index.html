@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>w3tools – રોજના કામના tools</title>
-    <meta name="description" content="ગુજરાતી OCR, Excel માંથી contacts, ઉંમર, જમીનનું માપ અને બીજા મફત tools. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે.">
+    <meta name="description" content="ગુજરાતી OCR, ફોટો-સહી KB માં, પાસપોર્ટ ફોટો, રકમ શબ્દોમાં, જમીનનું માપ અને બીજા મફત tools. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે.">
     <meta property="og:title" content="w3tools – રોજના કામના tools">
-    <meta property="og:description" content="ગુજરાતી OCR, Excel માંથી contacts, ઉંમર, જમીનનું માપ અને બીજા મફત tools.">
+    <meta property="og:description" content="ગુજરાતી OCR, ફોટો-સહી KB માં, પાસપોર્ટ ફોટો, રકમ શબ્દોમાં, જમીનનું માપ અને બીજા મફત tools.">
     <meta property="og:image" content="https://w3tools.pages.dev/icons/icon-512.png">
     <meta name="theme-color" content="#26397d">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -30,12 +30,20 @@
 
     <main id="home">
         <div class="intro">
-            <h1 data-gu="રોજનાં કામ, સહેલાં." data-en="Everyday jobs, made easy.">રોજનાં કામ, સહેલાં.</h1>
-            <p data-gu="મફત tools, કોઈ account વગર. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે." data-en="Free tools, no account. Your files stay on your own phone or computer.">મફત tools, કોઈ account વગર. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે.</p>
-            <input type="search" id="search" autocomplete="off" data-attr="placeholder" data-attr-gu="શું કરવું છે? જેમ કે PDF, વીઘા, ઉંમર" data-attr-en="What do you need? For example PDF, vigha, age" aria-label="Search">
+            <div>
+                <h1 data-gu="રોજનાં કામ, સહેલાં." data-en="Everyday jobs, made easy.">રોજનાં કામ, સહેલાં.</h1>
+                <p data-gu="મફત tools, કોઈ account વગર. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે." data-en="Free tools, no account. Your files stay on your own phone or computer.">મફત tools, કોઈ account વગર. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે.</p>
+            </div>
+            <input type="search" id="search" autocomplete="off" data-attr="placeholder" data-attr-gu="શોધો: PDF, વીઘા, સહી…" data-attr-en="Search: PDF, vigha, photo…" aria-label="Search">
         </div>
-        <div id="toolList"></div>
-        <p id="noResult" hidden data-gu="આવું tool હજી નથી. બીજો શબ્દ લખી જુઓ." data-en="There is no such tool yet. Try another word."></p>
+        <div class="desk">
+            <nav id="groups" data-attr="aria-label" data-attr-gu="વિભાગો" data-attr-en="Groups"></nav>
+            <section id="shelf" aria-labelledby="shelfTitle">
+                <h2 id="shelfTitle" aria-live="polite"></h2>
+                <ul id="tools" class="tiles"></ul>
+                <p id="noResult" hidden data-gu="આવું tool હજી નથી. બીજો શબ્દ લખી જુઓ." data-en="There is no such tool yet. Try another word."></p>
+            </section>
+        </div>
         <aside id="installBox" hidden>
             <p id="installText" data-gu="w3tools ને app તરીકે install કરો. મોટા ભાગના tools internet વગર પણ ચાલશે." data-en="Install w3tools as an app. Most tools also work without internet."></p>
             <button id="installButton" data-gu="Install કરો" data-en="Install"></button>
@@ -43,10 +51,13 @@
     </main>
 
     <main id="toolPage" hidden>
-        <a class="back" href="/" data-gu="← બધા tools" data-en="← All tools"></a>
-        <h1 id="toolTitle" tabindex="-1"></h1>
-        <p id="toolAbout"></p>
+        <a class="back" id="backLink" href="/"></a>
+        <div id="toolHead">
+            <div id="toolPicture"></div>
+            <div><h1 id="toolTitle" tabindex="-1"></h1><p id="toolAbout"></p></div>
+        </div>
         <div id="toolBody"></div>
+        <nav aria-labelledby="moreTitle"><h2 id="moreTitle"></h2><ul id="moreTools" class="tiles"></ul></nav>
     </main>
     <noscript>આ app માટે JavaScript ચાલુ કરો. Please turn on JavaScript.</noscript>
 </body>

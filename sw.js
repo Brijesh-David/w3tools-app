@@ -5,8 +5,11 @@ const APP = 'w3tools-app';
 const VENDOR = 'w3tools-vendor-1';
 const SHELL = [
     '/', '/css/app.css', '/manifest.webmanifest', '/icons/logo.svg', '/icons/icon-192.png',
-    '/js/boot.js', '/js/core.js', '/js/tools.js', '/js/app.js', '/js/ocr-engine.js',
-    ...['ocr', 'contacts', 'age', 'dates', 'timer', 'countdown', 'units', 'bases'].map(name => `/js/tools/${name}.js`)
+    '/js/boot.js', '/js/core.js', '/js/tools.js', '/js/icons.js', '/js/app.js', '/js/dates.js', '/js/photo.js', '/js/ocr-engine.js',
+    ...[
+        'ocr', 'sort', 'text', 'photokb', 'passport', 'contacts', 'whatsapp', 'qr', 'password', 'words', 'emi', 'gst', 'percent',
+        'age', 'dates', 'timer', 'countdown', 'units', 'bases'
+    ].map(name => `/js/tools/${name}.js`)
 ];
 const FONTS = ['gujarati', 'latin'].flatMap(script => [400, 600, 700].map(weight => `/vendor/fonts/hind-vadodara-${script}-${weight}-normal.woff2`));
 

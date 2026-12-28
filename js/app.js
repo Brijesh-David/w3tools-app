@@ -1,48 +1,73 @@
-import { $, $$, L, LA, applyLang, setLang, lang, t, say, store } from './core.js';
+import { $, $$, L, applyLang, setLang, lang, t, say, store } from './core.js';
 import { GROUPS, TOOLS } from './tools.js';
+import { toolPicture, groupPicture } from './icons.js';
 
 const settings = store.get('settings', {});
 const saveSetting = (key, value) => { settings[key] = value; store.set('settings', settings); };
 
-/* ---------- Home page ---------- */
-$('#toolList').innerHTML = GROUPS.map(group => `
-    <section class="group" data-group="${group.id}">
-        <h2 ${L(group.gu, group.en)}></h2>
-        <ul>${TOOLS.filter(tool => tool.group === group.id).map(tool => `
-            <li><a class="tile" href="/${tool.id}" data-tool="${tool.id}">
-                ${tool.icon}
-                <span><strong ${L(tool.gu, tool.en)}></strong><small ${L(tool.aboutGu, tool.aboutEn)}></small></span>
-            </a></li>`).join('')}
-        </ul>
-    </section>`).join('');
+const toolAt = path => TOOLS.find(tool => `/${tool.id}` === path.replace(/\/$/, ''));
+const groupAt = path => GROUPS.find(group => `/c/${group.id}` === path.replace(/\/$/, ''));
 
-$('#search').addEventListener('input', event => {
-    const words = event.target.value.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+/* ---------- Home page: groups to choose from, and the tools of the chosen group ---------- */
+const tile = tool => `
+    <li><a class="tile c-${tool.group}" href="/${tool.id}" data-tool="${tool.id}">${toolPicture(tool.id)}
+        <span><strong ${L(tool.gu, tool.en)}></strong><small ${L(tool.aboutGu, tool.aboutEn)}></small></span></a></li>`;
+
+$('#groups').innerHTML = GROUPS.map(group => `
+    <a class="group c-${group.id}" href="/c/${group.id}" data-group="${group.id}">${groupPicture(group.id)}
+        <span><strong ${L(group.gu, group.en)}></strong><small ${L(`${TOOLS.filter(tool => tool.group === group.id).length} tools`, `${TOOLS.filter(tool => tool.group === group.id).length} tools`)}></small></span></a>`).join('');
+$('#tools').innerHTML = TOOLS.map(tile).join('');
+
+let shownGroup = GROUPS.find(group => group.id === settings.group) || GROUPS[0];
+
+function showTools() {
+    const words = $('#search').value.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
     let found = 0;
     for (const tool of TOOLS) {
-        const text = [tool.gu, tool.en, tool.aboutGu, tool.aboutEn, tool.words].join(' ').toLowerCase().normalize('NFC');
-        const match = words.every(word => text.includes(word));
-        $(`[data-tool="${tool.id}"]`).parentElement.hidden = !match;
+        const group = GROUPS.find(item => item.id === tool.group);
+        const text = [tool.gu, tool.en, tool.aboutGu, tool.aboutEn, tool.words, group.gu, group.en].join(' ').toLowerCase().normalize('NFC');
+        const match = words.length ? words.every(word => text.includes(word)) : tool.group === shownGroup.id;
+        $(`#tools [data-tool="${tool.id}"]`).parentElement.hidden = !match;
         if (match) found++;
     }
-    $$('.group').forEach(group => { group.hidden = !$('li:not([hidden])', group); });
+    $$('.group').forEach(link => {
+        if (!words.length && link.dataset.group === shownGroup.id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+    });
+    $('#shelf').className = words.length ? '' : `c-${shownGroup.id}`;
+    if (words.length) say($('#shelfTitle'), 'મળેલાં tools', 'Tools found');
+    else say($('#shelfTitle'), shownGroup.gu, shownGroup.en);
     $('#noResult').hidden = found > 0;
-});
+}
+$('#search').addEventListener('input', showTools);
 
 /* ---------- Pages: each tool is created once and then kept, so its work is not lost ---------- */
 const pages = new Map();
 
 async function openPage(moveFocus) {
-    const tool = TOOLS.find(item => `/${item.id}` === location.pathname.replace(/\/$/, ''));
-    if (!tool && location.pathname !== '/') history.replaceState(null, '', '/');
+    const tool = toolAt(location.pathname), group = groupAt(location.pathname);
+    if (!tool && !group && location.pathname !== '/') history.replaceState(null, '', '/');
     $('#home').hidden = Boolean(tool);
     $('#toolPage').hidden = !tool;
     pages.forEach((page, id) => { page.hidden = id !== tool?.id; });
+    if (group) {
+        shownGroup = group;
+        $('#search').value = '';
+        saveSetting('group', group.id);
+    }
     updateTitle();
-    if (!tool) return;
+    if (!tool) return showTools();
 
+    const home = GROUPS.find(item => item.id === tool.group);
+    $('#toolHead').className = `c-${tool.group}`;
+    $('#toolPicture').innerHTML = toolPicture(tool.id);
     say($('#toolTitle'), tool.gu, tool.en);
     say($('#toolAbout'), tool.aboutGu, tool.aboutEn);
+    $('#backLink').href = `/c/${tool.group}`;
+    say($('#backLink'), `← ${home.gu}`, `← ${home.en}`);
+    say($('#moreTitle'), `${home.gu}: બીજા tools`, `${home.en}: other tools`);
+    $('#moreTools').innerHTML = TOOLS.filter(other => other.group === tool.group && other !== tool).map(tile).join('');
+    applyLang($('#moreTools'));
     scrollTo(0, 0);
     if (moveFocus) $('#toolTitle').focus({ preventScroll: true });
     if (pages.has(tool.id)) return;
@@ -64,8 +89,8 @@ async function openPage(moveFocus) {
 }
 
 function updateTitle() {
-    const tool = TOOLS.find(item => `/${item.id}` === location.pathname.replace(/\/$/, ''));
-    document.title = tool ? `${t(tool.gu, tool.en)} – w3tools` : t('w3tools – રોજના કામના tools', 'w3tools – everyday tools');
+    const shown = toolAt(location.pathname) || groupAt(location.pathname);
+    document.title = shown ? `${t(shown.gu, shown.en)} – w3tools` : t('w3tools – રોજના કામના tools', 'w3tools – everyday tools');
 }
 
 document.addEventListener('click', event => {
