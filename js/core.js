@@ -86,22 +86,23 @@ export function download(data, fileName, type = 'text/plain;charset=utf-8') {
 
 export const safeFileName = name => name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 100) || 'file';
 
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, value) => {
+    for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (0xEDB88320 & -(value & 1));
+    return value;
+});
 function crc32(bytes) {
     let crc = ~0;
-    for (const byte of bytes) {
-        crc ^= byte;
-        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
-    }
+    for (let index = 0; index < bytes.length; index++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[index]) & 255];
     return ~crc >>> 0;
 }
 
-// A plain ZIP without compression, enough for sending many small files as one download
+// A plain ZIP without compression: files are { name, text } or { name, data } with bytes
 export function makeZip(files) {
     const encoder = new TextEncoder();
     const parts = [], directory = [];
     let offset = 0;
-    for (const { name, text } of files) {
-        const nameBytes = encoder.encode(name), data = encoder.encode(text);
+    for (const { name, text, data = encoder.encode(text) } of files) {
+        const nameBytes = encoder.encode(name);
         const common = new DataView(new ArrayBuffer(26));
         common.setUint16(0, 20, true);
         common.setUint16(2, 0x0800, true); // names are UTF-8

@@ -1,7 +1,8 @@
-import { $, L, LA, t, say, onLang, store, loadScript, download, safeFileName, latinDigits, escapeHtml, UserError } from '../core.js';
+import { $, L, LA, t, say, onLang, store, loadScript, download, safeFileName, escapeHtml, UserError } from '../core.js';
+import { isPdf, parsePageList, startViewing, viewingError } from '../pdf.js';
 import { imageToCanvas, pdfPageToCanvas, cropCanvas, cleanForOcr, applyFixes } from '../ocr-engine.js';
 
-const TESSERACT = '/vendor/tesseract', PDFJS = '/vendor/pdfjs';
+const TESSERACT = '/vendor/tesseract';
 const MAX_PDF_MB = 50, MAX_PDF_PAGES = 50, MIN_BOX = 0.01;
 
 const STARTER_FIXES = [
@@ -13,22 +14,7 @@ const STARTER_FIXES = [
     { wrong: 'પ્રાથના', right: 'પ્રાર્થના', inside: true }
 ];
 
-const isPdf = file => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 const within = (value, low, high) => Math.min(high, Math.max(low, value));
-
-// "1-3, 7" -> [1, 2, 3, 7]; Gujarati digits work too
-export function parsePageList(list, total) {
-    const pages = new Set();
-    for (const part of latinDigits(list).replace(/[–—]/g, '-').split(',').map(item => item.trim()).filter(Boolean)) {
-        const match = part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-        if (!match) throw new UserError(`"${part}" પાના નંબર નથી. આ રીતે લખો: 1-10, 15`, `"${part}" is not a page number. Write pages like 1-10, 15.`);
-        const first = Math.max(1, Number(match[1])), last = Math.min(total, Number(match[2] || match[1]));
-        for (let number = first; number <= last; number++) pages.add(number);
-    }
-    if (pages.size === 0) throw new UserError(`1 થી ${total} વચ્ચેનાં પાનાં લખો.`, `Choose pages between 1 and ${total}.`);
-    if (pages.size > MAX_PDF_PAGES) throw new UserError(`${pages.size} પાનાં પસંદ થયાં છે. એક વખતમાં ${MAX_PDF_PAGES} પાનાં સુધી વાંચો.`, `${pages.size} pages are selected. Please read up to ${MAX_PDF_PAGES} pages at a time.`);
-    return [...pages].sort((a, b) => a - b);
-}
 
 // Tesseract.js reports a failed language download only through errorHandler and
 // otherwise waits forever, so turn that report into a normal error
@@ -164,21 +150,15 @@ export function mount(root) {
 
     // Opens a PDF once; the preview and the OCR run share it
     async function openPdf(file) {
-        await loadScript(`${PDFJS}/pdf.min.js`);
-        pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.js`;
-        const data = await file.arrayBuffer();
         if (!pdfTasks.has(file)) {
-            pdfTasks.set(file, pdfjsLib.getDocument({
-                data, cMapUrl: `${PDFJS}/cmaps/`, cMapPacked: true, standardFontDataUrl: `${PDFJS}/standard_fonts/`,
-                isEvalSupported: false // never run code from a PDF
-            }));
+            const task = await startViewing(file);
+            if (pdfTasks.has(file)) task.destroy();
+            else pdfTasks.set(file, task);
         }
         try {
             return await pdfTasks.get(file).promise;
         } catch (error) {
-            throw error.name === 'PasswordException'
-                ? new UserError(`"${file.name}" પર password છે. પહેલાં password કાઢો.`, `"${file.name}" is password protected. Remove the password and try again.`)
-                : new UserError(`"${file.name}" PDF તરીકે ખૂલી નહીં.`, `"${file.name}" could not be opened as a PDF.`);
+            throw viewingError(error, file);
         }
     }
 
@@ -307,7 +287,7 @@ export function mount(root) {
                 continue;
             }
             const pdf = await openPdf(file);
-            const numbers = parsePageList(pageList || `1-${pdf.numPages}`, pdf.numPages);
+            const numbers = parsePageList(pageList || `1-${pdf.numPages}`, pdf.numPages, MAX_PDF_PAGES);
             for (const [index, number] of numbers.entries()) {
                 yield {
                     gu: `પાનું ${number} (${numbers.length} માંથી ${index + 1})`, en: `page ${number} (${index + 1} of ${numbers.length})`,

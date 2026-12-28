@@ -3,6 +3,7 @@
 
 export const GROUPS = [
     { id: 'text', gu: 'લખાણ', en: 'Text' },
+    { id: 'pdf', gu: 'PDF', en: 'PDF' },
     { id: 'photo', gu: 'ફોટા', en: 'Photos' },
     { id: 'phone', gu: 'ફોન અને internet', en: 'Phone and internet' },
     { id: 'money', gu: 'પૈસા', en: 'Money' },
@@ -25,6 +26,36 @@ export const TOOLS = [
         id: 'text', group: 'text', file: 'text', gu: 'શબ્દ ગણો, અંક બદલો', en: 'Count and tidy text',
         aboutGu: 'શબ્દો-અક્ષરો ગણો, ૧૨૩ ↔ 123, વધારાની જગ્યા કાઢો', aboutEn: 'Count words, change ૧૨૩ ↔ 123, remove extra spaces',
         words: 'word count letters digits અક્ષર ગણતરી આંકડા'
+    },
+    {
+        id: 'pdfmerge', group: 'pdf', file: 'pdfmerge', gu: 'PDF જોડો', en: 'Join PDFs',
+        aboutGu: 'બે કે વધુ PDF ની એક ફાઇલ બનાવો', aboutEn: 'Make one file from two or more PDFs',
+        words: 'merge combine jodo ભેગી'
+    },
+    {
+        id: 'pdfsplit', group: 'pdf', file: 'pdfsplit', gu: 'PDF છૂટી પાડો', en: 'Split a PDF',
+        aboutGu: 'અમુક પાનાં અલગ કાઢો કે ભાગ પાડો', aboutEn: 'Take out some pages or split into parts',
+        words: 'split extract remove delete pages પાનાં કાઢો'
+    },
+    {
+        id: 'pdfpages', group: 'pdf', file: 'pdfpages', gu: 'પાનાં ગોઠવો, ફેરવો', en: 'Arrange pages',
+        aboutGu: 'પાનાંનો ક્રમ બદલો, ફેરવો કે કાઢો', aboutEn: 'Reorder, turn or remove pages',
+        words: 'rotate reorder order આડું ઊભું ક્રમ'
+    },
+    {
+        id: 'pdfsmall', group: 'pdf', file: 'pdfsmall', gu: 'PDF નાની કરો (KB)', en: 'Make a PDF smaller (KB)',
+        aboutGu: 'ફોર્મની KB મર્યાદામાં PDF લાવો', aboutEn: 'Bring a PDF under a KB limit',
+        words: 'compress reduce size form upload ફોર્મ મોટી'
+    },
+    {
+        id: 'img2pdf', group: 'pdf', file: 'img2pdf', gu: 'ફોટામાંથી PDF', en: 'Photos to PDF',
+        aboutGu: 'ઘણા ફોટાની એક PDF બનાવો', aboutEn: 'Make one PDF from many photos',
+        words: 'jpg image document scan ફોટો દસ્તાવેજ'
+    },
+    {
+        id: 'pdf2img', group: 'pdf', file: 'pdf2img', gu: 'PDF માંથી ફોટા', en: 'PDF to photos',
+        aboutGu: 'દરેક પાનાનો JPG ફોટો બનાવો', aboutEn: 'Make a JPG photo of every page',
+        words: 'jpg png image convert ફોટો'
     },
     {
         id: 'photokb', group: 'photo', file: 'photokb', gu: 'ફોટો-સહી KB માં', en: 'Photo or signature in KB',
