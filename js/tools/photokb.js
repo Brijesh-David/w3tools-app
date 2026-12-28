@@ -25,23 +25,27 @@ function whitenPaper(canvas) {
 // 1024, so the largest size uses 1000 and the smallest uses 1024: then both ways of counting agree.
 export async function fitJpeg(canvas, minKb, maxKb, mayShrink) {
     const largest = maxKb * 1000, smallest = Math.min(minKb * 1024, largest);
-    for (;;) {
-        let best = await toJpeg(canvas, 0.95);
-        if (best.size > largest) {
-            best = null;
-            let low = 0.3, high = 0.95;
-            for (let step = 0; step < 7; step++) {
-                const quality = (low + high) / 2, blob = await toJpeg(canvas, quality);
-                if (blob.size <= largest) { best = blob; low = quality; } else high = quality;
-            }
-            if (!best && !mayShrink) { const blob = await toJpeg(canvas, 0.1); if (blob.size <= largest) best = blob; }
-        }
-        if (best) return { blob: best.size < smallest ? await padJpeg(best, smallest) : best, width: canvas.width, height: canvas.height };
-        if (!mayShrink || Math.max(canvas.width, canvas.height) < 60) throw new UserError('આ માપમાં આટલા ઓછા KB શક્ય નથી. માપ નાનું કરો કે KB વધારો.', 'This size cannot fit in so few KB. Use a smaller width and height or allow more KB.');
-        const smaller = makeCanvas(canvas.width * 0.85, canvas.height * 0.85);
+    const finish = async blob => ({ blob: blob.size < smallest ? await padJpeg(blob, smallest) : blob, width: canvas.width, height: canvas.height });
+    const fine = await toJpeg(canvas, 0.95);
+    if (fine.size <= largest) return finish(fine);
+
+    // When the photo may become smaller, shrinking looks better than a very low quality
+    let low = mayShrink ? 0.5 : 0.1, high = 0.95;
+    let best = await toJpeg(canvas, low);
+    while (best.size > largest) {
+        if (!mayShrink || Math.min(canvas.width, canvas.height) < 40) throw new UserError('આ માપમાં આટલા ઓછા KB શક્ય નથી. માપ નાનું કરો કે KB વધારો.', 'This size cannot fit in so few KB. Use a smaller width and height or allow more KB.');
+        // The number of bytes follows the area, so the right size can be estimated directly
+        const scale = Math.min(0.95, Math.sqrt(largest / best.size) * 0.97);
+        const smaller = makeCanvas(canvas.width * scale, canvas.height * scale);
         smaller.context.drawImage(canvas, 0, 0, smaller.canvas.width, smaller.canvas.height);
         canvas = smaller.canvas;
+        best = await toJpeg(canvas, low);
     }
+    for (let step = 0; step < 6; step++) {
+        const quality = (low + high) / 2, blob = await toJpeg(canvas, quality);
+        if (blob.size <= largest) { best = blob; low = quality; } else high = quality;
+    }
+    return finish(best);
 }
 
 export function mount(root) {
@@ -65,6 +69,7 @@ export function mount(root) {
             <p class="note" id="kbInfo" role="status"></p>
             <div class="buttons"><button id="kbSave" ${L('JPG download કરો', 'Download JPG')}></button></div>
         </div>
+        <p class="note" id="kbBusy" role="status"></p>
         <p class="warn" id="kbError" role="alert"></p>`;
     const el = id => $(`#${id}`, root);
     let result = null, ticket = 0, timer = null, title = 'photo';
@@ -81,6 +86,7 @@ export function mount(root) {
         const { width, height, valid } = values();
         ticket++;
         el('kbResult').hidden = true;
+        say(el('kbBusy'), '', '');
         say(el('kbError'), valid ? '' : 'માપ અને KB બરાબર લખો.', valid ? '' : 'Check the size and KB.');
         el('kbCrop').hidden = !cropper.size;
         if (cropper.size && valid) cropper.setAspect(width / height);
@@ -88,6 +94,7 @@ export function mount(root) {
     async function make() {
         const { width, height, min, max, fixed, valid } = values(), mine = ++ticket;
         if (!valid || !cropper.size) return;
+        say(el('kbBusy'), 'ફોટો તૈયાર થાય છે…', 'Preparing the photo…');
         try {
             const canvas = cropper.render(width, height);
             if (el('kbWhite').checked) whitenPaper(canvas);
@@ -105,6 +112,8 @@ export function mount(root) {
             console.error(error);
             el('kbResult').hidden = true;
             say(el('kbError'), error.gu || 'ફોટો બની શક્યો નહીં.', error.gu ? error.en : 'The photo could not be made.');
+        } finally {
+            if (mine === ticket) say(el('kbBusy'), '', '');
         }
     }
     function usePreset() {
