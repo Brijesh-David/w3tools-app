@@ -54,7 +54,26 @@ export const formatNumber = (value, digits = 10) => new Intl.NumberFormat('en-IN
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 export const latinDigits = text => String(text).replace(/[૦-૯]/g, d => d.charCodeAt(0) - 0x0AE6);
 
+// Reads what a person typed: Gujarati digits, commas and spaces are all fine
+export function parseNumber(text) {
+    const plain = latinDigits(text).replace(/[,\s₹]/g, '');
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN;
+}
+export const formatMoney = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
+export const factRows = facts => facts.map(([name, value]) => `<tr><th scope="row">${escapeHtml(name)}</th><td>${escapeHtml(value)}</td></tr>`).join('');
+
 /* ---------- Files ---------- */
+export async function copyText(button, text) {
+    const { gu, en } = button.dataset;
+    let done = true;
+    try { await navigator.clipboard.writeText(text); } catch { done = false; }
+    if (done) say(button, 'Copy થયું ✓', 'Copied ✓');
+    else say(button, 'Copy ન થયું', 'Could not copy');
+    clearTimeout(button.copyTimer);
+    button.copyLabel ??= [gu, en];
+    button.copyTimer = setTimeout(() => say(button, ...button.copyLabel), 1500);
+}
+
 export function download(data, fileName, type = 'text/plain;charset=utf-8') {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));

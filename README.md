@@ -8,14 +8,20 @@
 
 ## Tools
 
-Gujarati OCR, Excel to contacts, age, dates, timer and stopwatch, event countdown, land area, units, number systems.
+- Text: Gujarati OCR, sort a list, count and tidy text
+- Photos: photo or signature in KB, passport photo sheet
+- Phone and internet: Excel to contacts, WhatsApp without saving, QR codes, passwords
+- Money: amount in words, EMI, GST, percentages
+- Time: age, dates, timer and stopwatch, event countdown
+- Units: land area, unit converter, number systems
 
 ## Adding a tool
 
 1. Create `js/tools/<file>.js` that exports `mount(root, tool)`. Use `L('ગુજરાતી', 'English')` for text in both languages.
 2. Add it to `TOOLS` in `js/tools.js`.
-3. Add its file name to `SHELL` in `sw.js` so that it works offline.
+3. Draw its picture in `js/icons.js`.
+4. Add its file name to `SHELL` in `sw.js` so that it works offline.
 
 ## Libraries in `vendor`
 
-Tesseract.js 7.0.0 with tessdata_fast 4.1.0 (Apache 2.0), PDF.js 3.11.174 (Apache 2.0), SheetJS 0.18.5 (Apache 2.0), Hind Vadodara font (OFL 1.1). After replacing any of these files, raise `VENDOR` in `sw.js`.
+Tesseract.js 7.0.0 with tessdata_fast 4.1.0 (Apache 2.0), PDF.js 3.11.174 (Apache 2.0), SheetJS 0.18.5 (Apache 2.0), qrcode-generator 2.0.4 (MIT), Hind Vadodara font (OFL 1.1). After replacing any of these files, raise `VENDOR` in `sw.js`.
