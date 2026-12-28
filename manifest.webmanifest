@@ -1,0 +1,22 @@
+{
+    "id": "/",
+    "name": "w3tools – રોજના કામના tools",
+    "short_name": "w3tools",
+    "description": "ગુજરાતી OCR, Excel માંથી contacts, ઉંમર, જમીનનું માપ અને બીજા મફત tools.",
+    "lang": "gu",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#f5f6fa",
+    "theme_color": "#26397d",
+    "categories": ["utilities", "productivity"],
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "ગુજરાતી OCR", "url": "/ocr", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "જમીનનું માપ", "url": "/land", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    ]
+}
