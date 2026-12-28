@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>w3tools – રોજના કામના tools</title>
+    <meta name="description" content="ગુજરાતી OCR, Excel માંથી contacts, ઉંમર, જમીનનું માપ અને બીજા મફત tools. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે.">
+    <meta property="og:title" content="w3tools – રોજના કામના tools">
+    <meta property="og:description" content="ગુજરાતી OCR, Excel માંથી contacts, ઉંમર, જમીનનું માપ અને બીજા મફત tools.">
+    <meta property="og:image" content="https://w3tools.pages.dev/icons/icon-512.png">
+    <meta name="theme-color" content="#26397d">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="preload" href="/vendor/fonts/hind-vadodara-gujarati-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="/js/boot.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+    <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+    <header class="bar">
+        <a class="brand" href="/"><img src="/icons/logo.svg" alt="" width="32" height="32"><span>w3tools</span></a>
+        <div class="bar-buttons">
+            <button id="langButton" class="quiet" data-gu="English" data-en="ગુજરાતી">English</button>
+            <button id="themeButton" class="quiet" data-attr="aria-label" data-attr-gu="આછો કે ઘેરો રંગ" data-attr-en="Light or dark colours">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" class="solid"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="home">
+        <div class="intro">
+            <h1 data-gu="રોજનાં કામ, સહેલાં." data-en="Everyday jobs, made easy.">રોજનાં કામ, સહેલાં.</h1>
+            <p data-gu="મફત tools, કોઈ account વગર. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે." data-en="Free tools, no account. Your files stay on your own phone or computer.">મફત tools, કોઈ account વગર. તમારી ફાઇલો તમારા ફોન કે કમ્પ્યુટરમાં જ રહે છે.</p>
+            <input type="search" id="search" autocomplete="off" data-attr="placeholder" data-attr-gu="શું કરવું છે? જેમ કે PDF, વીઘા, ઉંમર" data-attr-en="What do you need? For example PDF, vigha, age" aria-label="Search">
+        </div>
+        <div id="toolList"></div>
+        <p id="noResult" hidden data-gu="આવું tool હજી નથી. બીજો શબ્દ લખી જુઓ." data-en="There is no such tool yet. Try another word."></p>
+        <aside id="installBox" hidden>
+            <p id="installText" data-gu="w3tools ને app તરીકે install કરો. મોટા ભાગના tools internet વગર પણ ચાલશે." data-en="Install w3tools as an app. Most tools also work without internet."></p>
+            <button id="installButton" data-gu="Install કરો" data-en="Install"></button>
+        </aside>
+    </main>
+
+    <main id="toolPage" hidden>
+        <a class="back" href="/" data-gu="← બધા tools" data-en="← All tools"></a>
+        <h1 id="toolTitle" tabindex="-1"></h1>
+        <p id="toolAbout"></p>
+        <div id="toolBody"></div>
+    </main>
+    <noscript>આ app માટે JavaScript ચાલુ કરો. Please turn on JavaScript.</noscript>
+</body>
+</html>
