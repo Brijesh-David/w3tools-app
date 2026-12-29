@@ -141,6 +141,7 @@ $('#installButton').addEventListener('click', async () => {
 
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline use is not available:', error));
+    navigator.serviceWorker.controller?.postMessage('refresh');
 }
 
 applyLang();

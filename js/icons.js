@@ -9,6 +9,12 @@ const PICTURES = {
     words: `<circle cx="25" cy="37" r="18" ${G}/>${line('M18 29h14M18 35h14M21 29c10 0 10 11 0 11h-2l10 9')}<path d="M34 8h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H44l-6 6v-6h-4a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" ${W}/>${line('M37 14h14M37 20h9', 2.6)}`,
     sort: `<path d="M8 10h22v13H8z" ${G}/><path d="M8 26h30v13H8zM8 42h38v13H8z" ${W}/>${word('ક', 18, 21, 12)}${word('ખ', 18, 37, 12)}${word('ગ', 18, 53, 12)}${line('M52 12v22M46 28l6 7 6-7', 3.4, '#f3b33d')}`,
     text: `<path d="M10 9h44v36H10z" ${W}/>${word('અ', 32, 37, 26)}<rect x="24" y="40" width="32" height="16" rx="8" ${G}/>${word('123', 40, 52.500, 12)}`,
+    pdfmerge: `<path d="M8 8h22v28H8zM34 8h22v28H34z" ${W}/>${line('M13 16h12M13 23h12M39 16h12M39 23h12')}<path d="M29 30h6v10h7L32 52 22 40h7z" ${G}/>${line('M14 57h36', 4, '#fff')}`,
+    pdfsplit: `<path d="M7 10h21v44H7zM36 10h21v44H36z" ${W}/>${line('M12 19h11M12 27h11M41 19h11M41 27h11')}<path d="M32 6v52" stroke="#f3b33d" stroke-width="4" stroke-dasharray="6 5"/><path d="M12 36h11v11H12zM41 36h11v11H41z" ${G}/>`,
+    pdfpages: `<path d="M8 20h26v36H8z" ${W}/>${line('M14 30h14M14 38h14M14 46h9')}<path d="M40 30h18v26H40z" ${G}/>${line('M24 13c8-8 22-5 25 7M50 9v12H38', 4, '#fff')}`,
+    pdfsmall: `<path d="M8 6h30v38H8z" ${W}/>${line('M14 15h18M14 23h18M14 31h11')}<path d="M36 34h20v24H36z" ${G}/>${word('KB', 46, 50, 12)}${line('M56 14L46 24M45 15v10h10', 3.6, '#f3b33d')}`,
+    img2pdf: `<path d="M6 9h32v25H6z" ${G}/><path d="M9 31l8-11 7 8 4-5 7 8z" ${C}/><circle cx="30" cy="16" r="3" ${W}/><path d="M30 26h27v32H30z" ${W}/>${word('PDF', 43.500, 46, 12.500)}`,
+    pdf2img: `<path d="M7 6h27v32H7z" ${W}/>${word('PDF', 20.500, 26, 12.500)}<path d="M24 31h34v26H24z" ${G}/><path d="M27 54l9-12 7 8 5-5 7 9z" ${C}/><circle cx="50" cy="38" r="3" ${W}/>`,
     photokb: `<path d="M9 12h40v32H9z" ${W}/><path d="M13 40l10-14 8 10 5-6 9 10z" ${C}/><circle cx="38" cy="21" r="4" ${G}/><rect x="25" y="38" width="32" height="18" rx="4" ${G}/>${word('KB', 41, 52, 14)}`,
     passport: `<path d="M9 8h46v48H9z" ${W}/>${[[13, 12], [34, 12], [13, 34], [34, 34]].map(([x, y], index) => `<path d="M${x} ${y}h17v18H${x}z" ${index === 0 ? G : 'fill="var(--c)" opacity=".28"'}/><circle cx="${x + 8.500}" cy="${y + 6.500}" r="3.500" ${C}/><path d="M${x + 2} ${y + 18}c0-9 13-9 13 0z" ${C}/>`).join('')}`,
     contacts: `<path d="M8 12h28v40H8z" ${W}/>${line('M8 22h28M8 32h28M8 42h28M18 12v40', 2.4)}<rect x="32" y="22" width="24" height="34" rx="4" ${G}/><circle cx="44" cy="34" r="4.500" ${C}/><path d="M35 48c0-11 18-11 18 0z" ${C}/>`,
@@ -30,6 +36,7 @@ export const toolPicture = id => `<svg class="pic" viewBox="0 0 64 64" aria-hidd
 
 const KITES = {
     text: word('અ', 32, 38, 25, '#fff'),
+    pdf: word('PDF', 32, 34.500, 15.500, '#fff'),
     photo: `<path d="M20 21h6l2-4h8l2 4h6v17H20z" ${W}/><circle cx="32" cy="29.500" r="5.500" ${C}/>`,
     phone: `<rect x="24" y="13" width="16" height="30" rx="3" ${W}/><path d="M27 18h10v17H27z" ${C}/><circle cx="32" cy="39" r="1.600" ${C}/>`,
     money: line('M24 18h16M24 24.500h16M27 18c11 0 11 12.500 0 12.500h-2L36 41', 3.4, '#fff'),

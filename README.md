@@ -9,6 +9,7 @@
 ## Tools
 
 - Text: Gujarati OCR, sort a list, count and tidy text
+- PDF: join, split, arrange pages, make smaller, photos to PDF, PDF to photos
 - Photos: photo or signature in KB, passport photo sheet
 - Phone and internet: Excel to contacts, WhatsApp without saving, QR codes, passwords
 - Money: amount in words, EMI, GST, percentages
@@ -24,4 +25,4 @@
 
 ## Libraries in `vendor`
 
-Tesseract.js 7.0.0 with tessdata_fast 4.1.0 (Apache 2.0), PDF.js 3.11.174 (Apache 2.0), SheetJS 0.18.5 (Apache 2.0), qrcode-generator 2.0.4 (MIT), Hind Vadodara font (OFL 1.1). After replacing any of these files, raise `VENDOR` in `sw.js`.
+Tesseract.js 7.0.0 with tessdata_fast 4.1.0 (Apache 2.0), PDF.js 3.11.174 (Apache 2.0), SheetJS 0.18.5 (Apache 2.0), pdf-lib 1.17.1 (MIT), qrcode-generator 2.0.4 (MIT), Hind Vadodara font (OFL 1.1). After replacing any of these files, raise `VENDOR` in `sw.js`.
