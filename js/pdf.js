@@ -53,6 +53,23 @@ export async function drawPage(pdf, number, dpi, longest = 5000) {
     return { canvas, width: base.width, height: base.height };
 }
 
+// A picture to put on a page or card: a photo, or the first page of a PDF
+export async function openPicture(file) {
+    if (isPdf(file)) {
+        const { task, pdf } = await view(file);
+        try { return (await drawPage(pdf, 1, 300, 4000)).canvas; } finally { task.destroy(); }
+    }
+    const bitmap = await createImageBitmap(file).catch(() => { throw new UserError(`"${file.name}" ફોટા તરીકે ખૂલ્યો નહીં. JPG કે PNG પસંદ કરો.`, `"${file.name}" could not be opened. Choose a JPG or PNG picture.`); });
+    const scale = Math.min(1, 4000 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1) return bitmap;
+    const canvas = document.createElement('canvas'); // see-through parts of a logo stay see-through
+    canvas.width = bitmap.width * scale;
+    canvas.height = bitmap.height * scale;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas;
+}
+
 /* ---------- Writing a PDF ---------- */
 export async function newPdf() {
     await loadScript('/vendor/pdf-lib/pdf-lib.min.js');

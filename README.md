@@ -9,7 +9,7 @@
 ## Tools
 
 - Text: Gujarati OCR, sort a list, count and tidy text
-- PDF: join, split, arrange pages, make smaller, photos to PDF, PDF to photos
+- PDF: join, split, arrange pages, make smaller, photos to PDF, PDF to photos, page numbers, watermark, sign or stamp, write on a PDF, 2 or 4 pages on a sheet, hide details for good
 - Photos: photo or signature in KB, passport photo sheet, ID cards and certificates from Excel
 - Phone and internet: Excel to contacts, WhatsApp without saving, QR codes, passwords
 - Money: amount in words, EMI, GST, percentages

@@ -1,8 +1,8 @@
 import { $, $$, L, LA, t, say, store, onLang, download, safeFileName, makeZip, parseNumber, UserError } from '../core.js';
-import { toJpeg, setJpegDpi } from '../photo.js';
-import { isPdf, view, drawPage, parsePageList, newPdf, toBlob, onRun, showProblem, clearStatus, kb, baseName } from '../pdf.js';
+import { toJpeg, setJpegDpi, loadFonts } from '../photo.js';
+import { openPicture, parsePageList, newPdf, toBlob, onRun, showProblem, clearStatus, kb, baseName } from '../pdf.js';
 import { readTable } from '../sheet.js';
-import { KINDS, firstItems, itemHeight, drawCard, loadFonts } from '../card.js';
+import { KINDS, firstItems, itemHeight, drawCard } from '../card.js';
 import { layout } from './passport.js';
 
 const A4 = [210, 297], GAP = 1.5, POINTS = 72 / 25.4;
@@ -16,22 +16,6 @@ const SAMPLE = {
 };
 const plain = value => value.normalize('NFC').trim().toLowerCase();
 const withoutEnding = name => plain(name).replace(/\.(jpe?g|png|webp|heic|gif|bmp)$/, '');
-
-async function openPicture(file) {
-    if (isPdf(file)) {
-        const { task, pdf } = await view(file);
-        try { return (await drawPage(pdf, 1, 300, 4000)).canvas; } finally { task.destroy(); }
-    }
-    const bitmap = await createImageBitmap(file).catch(() => { throw new UserError(`"${file.name}" ફોટા તરીકે ખૂલ્યો નહીં. JPG કે PNG પસંદ કરો.`, `"${file.name}" could not be opened. Choose a JPG or PNG picture.`); });
-    const scale = Math.min(1, 4000 / Math.max(bitmap.width, bitmap.height));
-    if (scale === 1) return bitmap;
-    const canvas = document.createElement('canvas'); // see-through parts of a logo stay see-through
-    canvas.width = bitmap.width * scale;
-    canvas.height = bitmap.height * scale;
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return canvas;
-}
 
 export function mount(root) {
     const saved = store.get('idcard', {});

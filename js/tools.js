@@ -58,6 +58,36 @@ export const TOOLS = [
         words: 'jpg png image convert ફોટો'
     },
     {
+        id: 'pdfsign', group: 'pdf', file: 'pdfsign', gu: 'PDF પર સહી-સિક્કો', en: 'Sign or stamp a PDF',
+        aboutGu: 'સહી કે સિક્કાનો ફોટો PDF પર મૂકો', aboutEn: 'Put your signature or stamp on a PDF',
+        words: 'signature stamp seal sahi sikko સહી સિક્કો'
+    },
+    {
+        id: 'pdftext', group: 'pdf', file: 'pdftext', gu: 'PDF માં લખો', en: 'Write on a PDF',
+        aboutGu: 'ફોર્મમાં લખાણ, તારીખ અને ✓ ઉમેરો', aboutEn: 'Add words, dates and ✓ to a form',
+        words: 'fill form text tick type ફોર્મ ભરો લખાણ ટિક'
+    },
+    {
+        id: 'pdfnumber', group: 'pdf', file: 'pdfnumber', gu: 'પાના નંબર મૂકો', en: 'Add page numbers',
+        aboutGu: 'દરેક પાના પર નંબર, 123 કે ૧૨૩ માં', aboutEn: 'A number on every page, as 123 or ૧૨૩',
+        words: 'page number numbering પાનાં ક્રમ નંબર'
+    },
+    {
+        id: 'pdfmark', group: 'pdf', file: 'pdfmark', gu: 'PDF પર watermark', en: 'Watermark a PDF',
+        aboutGu: 'દરેક પાના પર ઝાંખું નામ કે logo', aboutEn: 'A faint name or logo on every page',
+        words: 'watermark copy logo school નકલ વોટરમાર્ક શાળા'
+    },
+    {
+        id: 'pdfnup', group: 'pdf', file: 'pdfnup', gu: 'એક કાગળ પર 2 કે 4 પાનાં', en: '2 or 4 pages on a sheet',
+        aboutGu: 'Print માં કાગળ બચાવો', aboutEn: 'Save paper when printing',
+        words: 'nup print paper save handout કાગળ બચાવો છાપો'
+    },
+    {
+        id: 'pdfhide', group: 'pdf', file: 'pdfhide', gu: 'PDF માં વિગત ઢાંકો', en: 'Hide details in a PDF',
+        aboutGu: 'આધાર નંબર જેવી વિગત કાયમ માટે કાઢો', aboutEn: 'Remove details such as an Aadhaar number for good',
+        words: 'redact aadhaar aadhar black hide mask આધાર છુપાવો કાળું ઢાંકો'
+    },
+    {
         id: 'photokb', group: 'photo', file: 'photokb', gu: 'ફોટો-સહી KB માં', en: 'Photo or signature in KB',
         aboutGu: 'ફોર્મમાં માગેલા માપ અને KB પ્રમાણે ફોટો બનાવો', aboutEn: 'Make a photo with the size and KB a form asks for',
         words: 'compress resize form signature exam sarkari સહી ફોર્મ પરીક્ષા નાનો crop'

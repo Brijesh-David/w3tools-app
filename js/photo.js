@@ -164,3 +164,6 @@ export async function jpegToPdf(blob, pixelWidth, pixelHeight, widthMm, heightMm
     add(`xref\n0 6\n0000000000 65535 f \n${offsets.map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`);
     return new Blob(parts, { type: 'application/pdf' });
 }
+
+// The canvas does not wait for web fonts by itself
+export const loadFonts = () => Promise.all([400, 700].flatMap(weight => ['ક', 'A'].map(letter => document.fonts.load(`${weight} 20px "Hind Vadodara"`, letter)))).catch(() => { /* the device's own Gujarati font is used */ });
