@@ -10,7 +10,7 @@
 
 - Text: Gujarati OCR, sort a list, count and tidy text
 - PDF: join, split, arrange pages, make smaller, photos to PDF, PDF to photos
-- Photos: photo or signature in KB, passport photo sheet
+- Photos: photo or signature in KB, passport photo sheet, ID cards and certificates from Excel
 - Phone and internet: Excel to contacts, WhatsApp without saving, QR codes, passwords
 - Money: amount in words, EMI, GST, percentages
 - Time: age, dates, timer and stopwatch, event countdown
