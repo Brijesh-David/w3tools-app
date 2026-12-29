@@ -1,4 +1,5 @@
-import { $, L, t, say, loadScript, download, safeFileName, makeZip, UserError } from '../core.js';
+import { $, L, t, say, download, safeFileName, makeZip, UserError } from '../core.js';
+import { readRows } from '../sheet.js';
 
 const text = value => value === null || value === undefined ? '' : String(value).trim();
 const phone = value => text(value).replace(/[\s()-]/g, '');
@@ -57,19 +58,6 @@ export function mount(root) {
         </div>`;
     const el = id => $(`#${id}`, root);
     let rows = [], fileTitle = 'contacts';
-
-    async function readRows(file) {
-        await loadScript('/vendor/xlsx/xlsx.full.min.js');
-        try {
-            // SheetJS guesses the wrong letters for a Gujarati CSV, so decode that here
-            const book = /\.csv$/i.test(file.name) ? XLSX.read((await file.text()).replace(/^\uFEFF/, ''), { type: 'string', raw: true })
-                : XLSX.read(await file.arrayBuffer(), { type: 'array' });
-            return XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { header: 1, defval: '', blankrows: false });
-        } catch (error) {
-            console.error(error);
-            throw new UserError('આ ફાઇલ ખૂલી નહીં. Excel કે CSV ફાઇલ પસંદ કરો.', 'This file could not be opened. Choose an Excel or CSV file.');
-        }
-    }
 
     el('contactFile').addEventListener('change', async event => {
         const file = event.target.files[0];

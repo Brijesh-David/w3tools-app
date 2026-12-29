@@ -183,3 +183,14 @@ input[type="range"] { padding: 0 !important; border: 0 !important; background: n
 .crop-view { max-width: min(100%, 20rem); max-height: 22rem; border: 1px solid var(--field); cursor: grab; touch-action: none; }
 .cropper .zoom { flex: 1 1 12rem; max-width: 20rem; }
 ::placeholder { color: var(--soft); opacity: 1; }
+
+/* ID cards and certificates */
+input[type="color"] { padding: 0.25rem !important; cursor: pointer; }
+#cardOwnBox, #cardReadyBox, #cardBodyBox, .card-edit, .card-add { margin-top: 1rem; }
+.card-stage { cursor: default; touch-action: auto; }
+.card-stage canvas { width: 40rem; height: auto; max-height: none; }
+.card-item { position: absolute; border: 1px dashed transparent; cursor: move; touch-action: none; }
+.card-stage:hover .card-item { border-color: #8089a8; }
+.card-item[aria-pressed="true"] { border: 2px solid #b83827 !important; }
+.card-edit { padding: 1rem; border-radius: 10px; background: var(--page); }
+.card-add .buttons { margin-top: 0; }

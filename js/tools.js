@@ -68,6 +68,11 @@ export const TOOLS = [
         words: 'print a4 4x6 visa stamp size પાસપોર્ટ છાપો'
     },
     {
+        id: 'idcard', group: 'photo', file: 'idcard', gu: 'Excel માંથી ID card, પ્રમાણપત્ર', en: 'ID cards and certificates',
+        aboutGu: 'યાદીમાંથી બધાનાં card કે પ્રમાણપત્ર એકસાથે બનાવો', aboutEn: 'Make cards or certificates for a whole Excel list at once',
+        words: 'excel id card icard certificate school student badge print ઓળખપત્ર આઇકાર્ડ આઈકાર્ડ સર્ટિફિકેટ શાળા વિદ્યાર્થી પ્રમાણપત્ર'
+    },
+    {
         id: 'contacts', group: 'phone', file: 'contacts', gu: 'Excel માંથી contacts', en: 'Excel to contacts',
         aboutGu: 'નામ-નંબરની યાદી ફોનમાં એકસાથે ઉમેરો', aboutEn: 'Add a list of names and numbers to your phone at once',
         words: 'vcf vcard csv xlsx phone mobile સંપર્ક મોબાઇલ નંબર'
