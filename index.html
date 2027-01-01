@@ -36,6 +36,10 @@
             </div>
             <input type="search" id="search" autocomplete="off" data-attr="placeholder" data-attr-gu="શોધો: PDF, વીઘા, સહી…" data-attr-en="Search: PDF, vigha, photo…" aria-label="Search">
         </div>
+        <section id="recent" aria-labelledby="recentTitle" hidden>
+            <h2 id="recentTitle" data-gu="તાજેતરમાં વાપરેલાં" data-en="Used recently"></h2>
+            <ul id="recentTools"></ul>
+        </section>
         <div class="desk">
             <nav id="groups" data-attr="aria-label" data-attr-gu="વિભાગો" data-attr-en="Groups"></nav>
             <section id="shelf" aria-labelledby="shelfTitle">
@@ -65,10 +69,11 @@
         <a class="back" href="/" data-gu="← બધાં tools" data-en="← All tools"></a>
         <div id="aboutPage" hidden></div>
         <div id="helpPage" hidden></div>
+        <div id="supportPage" hidden></div>
     </main>
     <footer class="foot">
         <p><strong>w3tools</strong> <span id="footVersion"></span></p>
-        <nav data-attr="aria-label" data-attr-gu="App વિશે" data-attr-en="About the app"><a href="/help" data-gu="મદદ" data-en="Help"></a><a href="/about" data-gu="અમારા વિશે" data-en="About us"></a></nav>
+        <nav data-attr="aria-label" data-attr-gu="App વિશે" data-attr-en="About the app"><a href="/help" data-gu="મદદ" data-en="Help"></a><a href="/about" data-gu="અમારા વિશે" data-en="About us"></a><a href="/support" data-gu="❤ સહયોગ કરો" data-en="❤ Support the developer"></a></nav>
         <div id="updateBox" role="status" hidden><span id="updateText"></span> <button type="button" id="updateButton" data-gu="હમણાં update કરો" data-en="Update now"></button></div>
     </footer>
     <noscript>આ app માટે JavaScript ચાલુ કરો. Please turn on JavaScript.</noscript>

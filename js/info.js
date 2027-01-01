@@ -1,11 +1,11 @@
 // The pages "About us" and "Help", and the news of a newer version
-import { $, L, applyLang, say } from './core.js';
+import { $, $$, L, LA, applyLang, say, loadScript, copyText } from './core.js';
 import { GROUPS, TOOLS } from './tools.js';
 import { HELP } from './help.js';
 import { VERSION, NEWS } from './version.js';
 import { toolPicture } from './icons.js';
 
-const PAGES = [{ id: 'about', gu: 'અમારા વિશે', en: 'About us' }, { id: 'help', gu: 'મદદ', en: 'Help' }];
+const PAGES = [{ id: 'about', gu: 'અમારા વિશે', en: 'About us' }, { id: 'help', gu: 'મદદ', en: 'Help' }, { id: 'support', gu: 'સહયોગ કરો', en: 'Support the developer' }];
 export const infoAt = path => PAGES.find(page => `/${page.id}` === path.replace(/\/$/, ''));
 
 $('#footVersion').textContent = `v${VERSION}`;
@@ -14,7 +14,7 @@ $('#aboutPage').innerHTML = `
     <div class="panel">
         <p ${L('w3tools રોજનાં કામ માટેનાં મફત tools છે, ગુજરાતી અને English માં. શિક્ષકો, વિદ્યાર્થીઓ, દુકાનદારો અને ઘરના કામ માટે.', 'w3tools is a set of free tools for everyday jobs, in Gujarati and English: for teachers, students, shopkeepers and the home.')}></p>
         <ul class="points">
-            <li ${L('મફત છે. Account કે login ની જરૂર નથી.', 'Free, without an account or login.')}></li>
+            <li ${L('મફત છે અને મફત જ રહેશે. Account કે login ની જરૂર નથી.', 'Free, and it will stay free. No account or login.')}></li>
             <li ${L('તમારી ફાઇલો ક્યાંય મોકલાતી નથી. બધું કામ તમારા ફોન કે કમ્પ્યુટરમાં જ થાય છે.', 'Your files are not sent anywhere. All the work is done on your own phone or computer.')}></li>
             <li ${L('App તરીકે install થાય છે, અને મોટા ભાગના tools internet વગર ચાલે છે.', 'It installs as an app, and most tools work without internet.')}></li>
         </ul>
@@ -48,7 +48,60 @@ $('#helpPage').innerHTML = `
     <details class="help"><summary><span ${L('Print માં માપ બદલાઈ જાય તો', 'If the size changes in print')}></span></summary><ol>
         <li ${L('Print ની બારીમાં "Actual size" અથવા "100%" પસંદ કરો. "Fit to page" ન રાખો.', 'Choose "Actual size" or "100%" in the print window, not "Fit to page".')}></li></ol></details>`;
 
+/* ---------- Support the developer ---------- */
+const UPI = 'developer-supply@ptyes', TREATS = [['😋', 'પાણીપુરી', 'Panipuri', 50], ['🍗', 'ચિકન ટિક્કા', 'Chicken Tikka', 200], ['🍖', 'BBQ ડિનર', 'BBQ dinner', 600]];
+$('#supportPage').innerHTML = `
+    <h1 tabindex="-1" ${L('સહયોગ કરો', 'Support the developer')}></h1>
+    <div class="panel">
+        <p ${L('w3tools મફત છે અને મફત જ રહેશે. ગમ્યું હોય તો આગલા update માટે એક નાસ્તો કરાવો 🙏', 'w3tools is free and will stay free. If you like it, buy a treat to fuel the next update 🙏')}></p>
+        <div class="buttons treats">${TREATS.map(([picture, gu, en, amount]) => `<button type="button" class="second" data-amount="${amount}" aria-pressed="false">${picture} <span ${L(gu, en)}></span> ₹${amount}${amount === 600 ? '+' : ''}</button>`).join('')}
+            <button type="button" class="second" data-amount="" aria-pressed="true" ${L('મારી ઇચ્છા પ્રમાણે', 'Any amount')}></button></div>
+    </div>
+    <div class="panel preview">
+        <h2 ${L('ભારતમાં: UPI', 'In India: UPI')}></h2>
+        <canvas id="supportQr" class="qr" width="10" height="10" role="img" ${LA('aria-label', 'UPI થી સહયોગ માટેનો QR code', 'QR code for support by UPI')}></canvas>
+        <p class="note" id="supportNote" role="status"></p>
+        <p class="upi-id">${UPI}</p>
+        <div class="buttons"><a class="button" id="supportOpen" ${L('ફોનમાં UPI app ખોલો', 'Open a UPI app on this phone')}></a><button type="button" class="second" id="supportCopy" ${L('UPI ID copy કરો', 'Copy the UPI ID')}></button></div>
+    </div>
+    <div class="panel preview">
+        <h2 ${L('બીજા દેશોમાંથી', 'From other countries')}></h2>
+        <div class="buttons"><a class="button second" href="https://paypal.me/brijeshdavid?locale.x=en_GB&amp;country.x=IN" target="_blank" rel="noopener" ${L('PayPal થી મોકલો', 'Pay with PayPal')}></a></div>
+    </div>`;
+let amount = '';
+async function drawSupport() {
+    const text = `upi://pay?pa=${UPI}&pn=w3tools%20Developer${amount ? `&am=${amount}.00` : ''}&cu=INR`, canvas = $('#supportQr');
+    $('#supportOpen').href = text;
+    $$('[data-amount]').forEach(button => button.setAttribute('aria-pressed', button.dataset.amount === amount));
+    try {
+        await loadScript('/vendor/qrcode/qrcode.js');
+        const code = qrcode(0, 'M');
+        code.addData(text, 'Byte');
+        code.make();
+        const count = code.getModuleCount(), cell = Math.floor(760 / (count + 8)), context = canvas.getContext('2d');
+        canvas.width = canvas.height = cell * (count + 8);
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = '#000';
+        for (let row = 0; row < count; row++) for (let column = 0; column < count; column++) if (code.isDark(row, column)) context.fillRect((column + 4) * cell, (row + 4) * cell, cell, cell);
+        canvas.hidden = false;
+        say($('#supportNote'), 'કોઈ પણ UPI app થી scan કરો.', 'Scan it with any UPI app.');
+    } catch (error) {
+        console.error(error);
+        canvas.hidden = true;
+        say($('#supportNote'), 'QR બની શક્યો નહીં. નીચેનું UPI ID વાપરો.', 'The QR code could not be made. Please use the UPI ID below.');
+    }
+}
+$('#supportPage').addEventListener('click', event => {
+    const button = event.target.closest('[data-amount]');
+    if (!button) return;
+    amount = button.dataset.amount;
+    drawSupport();
+});
+$('#supportCopy').addEventListener('click', event => copyText(event.currentTarget, UPI));
+
 export function showInfo(id) {
+    if (id === 'support') drawSupport();
     PAGES.forEach(page => { $(`#${page.id}Page`).hidden = page.id !== id; });
     applyLang($('#infoPage'));
 }
