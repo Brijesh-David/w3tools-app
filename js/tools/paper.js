@@ -1,4 +1,4 @@
-import { $, L, LA, t, say, onLang, download, safeFileName, makeZip, UserError } from '../core.js';
+import { $, L, LA, t, say, onLang, download, safeFileName, UserError } from '../core.js';
 import { toJpeg, loadFonts } from '../photo.js';
 import { view, drawPage, newPdf, toBlob, onRun, showProblem, clearStatus, kb, baseName } from '../pdf.js';
 import { readPage } from '../lines.js';
@@ -64,9 +64,9 @@ export function mount(root) {
                 <label for="paperTitle" ${L('પેપરનું મથાળું (જરૂરી નથી)', 'Title of the paper (optional)')}></label>
                 <textarea id="paperTitle" rows="2" maxlength="300" ${LA('placeholder', 'જેમ કે: એકમ કસોટી – વિજ્ઞાન, ધોરણ 9, ગુણ 25', 'For example: Unit test – Science, Class 9, Marks 25')}></textarea>
                 <div class="fields paper-options">
-                    <div><label for="paperShape" ${L('શાના માટે?', 'What is it for?')}></label><select id="paperShape"><option value="board" ${L('Smart board (આડું)', 'Smart board (wide)')}></option><option value="a4" ${L('A4 કાગળ (print)', 'A4 paper (print)')}></option></select></div>
+                    <div><label for="paperShape" ${L('પેજનું માપ', 'Page size')}></label><select id="paperShape"><option value="a4" ${L('A4 પેજ (print, PDF, PNG)', 'A4 pages (print, PDF, PNG)')}></option><option value="board" ${L('Smart board ના માપનું (આડું)', 'Size of a smart board (wide)')}></option></select></div>
                     <div id="paperScreensBox"><label for="paperScreens" ${L('કેટલી screen માં? (વધુ screen = મોટા અક્ષર)', 'On how many screens? (more screens, larger letters)')}></label><select id="paperScreens">${[1, 2, 3, 4, 5, 6, 8, 10].map(count => `<option>${count}</option>`).join('')}</select></div>
-                    <div id="paperSizeBox" hidden><label for="paperSize" ${L('અક્ષર', 'Letters')}></label><select id="paperSize"><option value="0.75" ${L('નાના (2 કૉલમ)', 'Small (2 columns)')}></option><option value="1" selected ${L('સામાન્ય', 'Normal')}></option><option value="1.3" ${L('મોટા', 'Large')}></option></select></div>
+                    <div id="paperSheetsBox"><label for="paperSheets" ${L('કેટલા A4 પેજમાં ગોઠવવું?', 'On how many A4 pages?')}></label><select id="paperSheets"><option value="0" ${L('આપોઆપ (સૌથી મોટા અક્ષર)', 'Automatic (largest letters)')}></option>${[1, 2, 3, 4, 5, 6].map(count => `<option>${count}</option>`).join('')}</select></div>
                 </div>
                 <label class="check"><input type="checkbox" id="paperBold" checked><span ${L('અક્ષર ઘાટા કરો (દૂરથી સારા દેખાય)', 'Darker letters (easier to read from far)')}></span></label>
                 <p class="note" id="paperEmpty" ${L('પેપર જોવા ઉપરથી પ્રશ્નો પસંદ કરો.', 'Pick questions above to see the paper.')}></p>
@@ -103,7 +103,7 @@ export function mount(root) {
 
     /* ---------- Saving, undo and redo ---------- */
     let saving = null;
-    const settings = ['Way', 'Columns', 'Title', 'Shape', 'Screens', 'Size'];
+    const settings = ['Way', 'Columns', 'Title', 'Shape', 'Screens', 'Sheets'];
     function remember() {
         clearTimeout(saving);
         saving = setTimeout(saveNow, 300);
@@ -112,7 +112,7 @@ export function mount(root) {
         clearTimeout(saving);
         saving = null;
         if (!file) return;
-        save('state', { chosen: [...chosen.values()], current, bold: el('Bold').checked, ...Object.fromEntries(settings.map(name => [name, el(name).value])) })
+        save('state', { version: 2, chosen: [...chosen.values()], current, bold: el('Bold').checked, ...Object.fromEntries(settings.map(name => [name, el(name).value])) })
             .catch(error => console.warn('The work could not be saved:', error));
     }
     addEventListener('pagehide', () => { if (saving) saveNow(); });
@@ -251,7 +251,7 @@ export function mount(root) {
 
     /* ---------- The paper ---------- */
     let plan = null, sheet = 0, timer = null, drawing = 0;
-    const makePlan = (shape = el('Shape').value) => arrange(inOrder(chosen.values()), el('Title').value, shape, Number(el('Screens').value), Number(el('Size').value));
+    const makePlan = (shape = el('Shape').value) => arrange(inOrder(chosen.values()), el('Title').value, shape, Number(el(shape === 'a4' ? 'Sheets' : 'Screens').value));
     function preview() {
         clearTimeout(timer);
         timer = setTimeout(drawPreview, 250);
@@ -259,7 +259,7 @@ export function mount(root) {
     async function drawPreview() {
         const mine = ++drawing, isBoard = el('Shape').value === 'board';
         el('ScreensBox').hidden = !isBoard;
-        el('SizeBox').hidden = isBoard;
+        el('SheetsBox').hidden = isBoard;
         el('Empty').hidden = chosen.size > 0;
         el('Ready').hidden = chosen.size === 0;
         if (!chosen.size || !pdf) return;
@@ -271,13 +271,14 @@ export function mount(root) {
         say(el('Which'), `${plan.pages} માંથી ${sheet + 1}`, `${sheet + 1} of ${plan.pages}`);
         try {
             await loadFonts();
-            const [canvas] = await drawLayout(pdf, plan, isBoard ? 1.7 : 1.6, { bold: el('Bold').checked, only: sheet });
+            const canvas = await drawLayout(pdf, plan, sheet, isBoard ? 1.7 : 1.6, el('Bold').checked);
             if (mine !== drawing) return;
             el('Preview').width = canvas.width;
             el('Preview').height = canvas.height;
             el('Preview').getContext('2d').drawImage(canvas, 0, 0);
             // On one screen many questions become too small to read from the back of the room
             if (isBoard && plan.scale < 0.85 && el('Screens').value !== '10') say(el('Status'), 'અક્ષર નાના છે. છેલ્લી પાટલી સુધી વંચાય તે માટે ઉપર screen ની સંખ્યા વધારો.', 'The letters are small. Choose more screens above so that the last row can read them.');
+            else if (!isBoard && plan.scale < 0.7) say(el('Status'), 'અક્ષર નાના છે. વધુ A4 પેજ પસંદ કરો અથવા "આપોઆપ" રાખો.', 'The letters are small. Choose more A4 pages, or "Automatic".');
             else clearStatus(el('Status'));
         } catch (error) {
             console.error(error);
@@ -286,7 +287,7 @@ export function mount(root) {
     }
     el('Less').addEventListener('click', () => { sheet--; drawPreview(); });
     el('More').addEventListener('click', () => { sheet++; drawPreview(); });
-    ['Title', 'Shape', 'Screens', 'Size', 'Bold'].forEach(name => el(name).addEventListener('input', () => { preview(); remember(); }));
+    ['Title', 'Shape', 'Screens', 'Sheets', 'Bold'].forEach(name => el(name).addEventListener('input', () => { preview(); remember(); }));
 
     const fileName = ending => `${safeFileName(baseName(file))}-${ending}`;
     // A board picture is as sharp as a 4K screen, a sheet of paper has 250 dots per inch
@@ -296,7 +297,7 @@ export function mount(root) {
         const made = makePlan(), sharpness = made.shape === SHAPES.board ? 4 : 250 / 72;
         for (let page = 0; page < made.pages; page++) {
             show(`${made.pages} માંથી ${page + 1} બને છે…`, `Making ${page + 1} of ${made.pages}…`);
-            const [canvas] = await drawLayout(pdf, made, sharpness, { bold: el('Bold').checked, only: page });
+            const canvas = await drawLayout(pdf, made, page, sharpness, el('Bold').checked);
             await use(canvas, made.shape);
             canvas.width = 0;
         }
@@ -309,11 +310,17 @@ export function mount(root) {
         download(blob, fileName('paper.pdf'));
         show(`Download થયું: ${pages} પાનાં, ${kb(blob.size)}.`, `Downloaded: ${pages} page(s), ${kb(blob.size)}.`);
     });
+    // Every page is a file of its own. A short rest in between, or some browsers keep only the last one.
     onRun(el('Png'), el('Status'), async show => {
-        const pictures = [], pages = await makeSheets(show, async canvas => pictures.push(await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG failed')), 'image/png'))));
-        const blob = pages === 1 ? pictures[0] : makeZip(await Promise.all(pictures.map(async (picture, index) => ({ name: `${index + 1}.png`, data: new Uint8Array(await picture.arrayBuffer()) }))));
-        download(blob, fileName(pages === 1 ? 'paper.png' : 'paper.zip'));
-        show(`Download થયું: ${pages} PNG, ${kb(blob.size)}.`, `Downloaded: ${pages} PNG, ${kb(blob.size)}.`);
+        let size = 0, number = 0;
+        const only = makePlan().pages === 1, pages = await makeSheets(show, async canvas => {
+            const blob = await new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('PNG failed')), 'image/png'));
+            if (number++) await new Promise(resolve => setTimeout(resolve, 600));
+            download(blob, fileName(only ? 'paper.png' : `paper-${number}.png`));
+            size += blob.size;
+        });
+        if (only) show(`Download થયું: 1 PNG, ${kb(size)}.`, `Downloaded: 1 PNG, ${kb(size)}.`);
+        else show(`Download થયું: ${pages} અલગ PNG, ${kb(size)}. Browser "ઘણી ફાઇલો" ની રજા માગે તો Allow દબાવો.`, `Downloaded: ${pages} separate PNG files, ${kb(size)}. If the browser asks about several files, choose Allow.`);
     });
 
     /* ---------- Full screen on the board ---------- */
@@ -328,7 +335,7 @@ export function mount(root) {
         board('Which').textContent = `${screen + 1} / ${made.pages}`;
         try {
             const sharpness = Math.min(4, Math.min(innerWidth / made.shape.width, innerHeight / made.shape.height) * devicePixelRatio);
-            const [canvas] = await drawLayout(pdf, made, sharpness, { bold: el('Bold').checked, only: screen });
+            const canvas = await drawLayout(pdf, made, screen, sharpness, el('Bold').checked);
             if (mine !== showing) return;
             el('Screen').width = canvas.width;
             el('Screen').height = canvas.height;
@@ -399,6 +406,7 @@ export function mount(root) {
         chosen = new Map((state?.chosen || []).map(part => [part.key, part]));
         if (state) {
             settings.forEach(name => { if (state[name] !== undefined) el(name).value = state[name]; });
+            if (state.version !== 2) el('Shape').value = 'a4'; // saved before A4 became the usual size
             el('Bold').checked = state.bold;
         } else el('Title').value = '';
         el('Page').replaceChildren(...Array.from({ length: pdf.numPages }, (_, index) => new Option(index + 1, index + 1)));
