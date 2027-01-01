@@ -43,6 +43,11 @@ export const TOOLS = [
         words: 'rotate reorder order આડું ઊભું ક્રમ'
     },
     {
+        id: 'pdfcrop', group: 'pdf', file: 'pdfcrop', gu: 'PDF કાપો (crop)', en: 'Crop a PDF',
+        aboutGu: 'પાનાનો જોઈતો ભાગ રાખીને નવી PDF બનાવો', aboutEn: 'Keep a part of the pages as a new PDF',
+        words: 'crop cut trim margin કિનારી કાપો ભાગ'
+    },
+    {
         id: 'pdfsmall', group: 'pdf', file: 'pdfsmall', gu: 'PDF નાની કરો (KB)', en: 'Make a PDF smaller (KB)',
         aboutGu: 'ફોર્મની KB મર્યાદામાં PDF લાવો', aboutEn: 'Bring a PDF under a KB limit',
         words: 'compress reduce size form upload ફોર્મ મોટી'
@@ -56,6 +61,36 @@ export const TOOLS = [
         id: 'pdf2img', group: 'pdf', file: 'pdf2img', gu: 'PDF માંથી ફોટા', en: 'PDF to photos',
         aboutGu: 'દરેક પાનાનો JPG ફોટો બનાવો', aboutEn: 'Make a JPG photo of every page',
         words: 'jpg png image convert ફોટો'
+    },
+    {
+        id: 'pdfsign', group: 'pdf', file: 'pdfsign', gu: 'PDF પર સહી-સિક્કો', en: 'Sign or stamp a PDF',
+        aboutGu: 'સહી કે સિક્કાનો ફોટો PDF પર મૂકો', aboutEn: 'Put your signature or stamp on a PDF',
+        words: 'signature stamp seal sahi sikko સહી સિક્કો'
+    },
+    {
+        id: 'pdftext', group: 'pdf', file: 'pdftext', gu: 'PDF માં લખો', en: 'Write on a PDF',
+        aboutGu: 'ફોર્મમાં લખાણ, તારીખ અને ✓ ઉમેરો', aboutEn: 'Add words, dates and ✓ to a form',
+        words: 'fill form text tick type ફોર્મ ભરો લખાણ ટિક'
+    },
+    {
+        id: 'pdfnumber', group: 'pdf', file: 'pdfnumber', gu: 'પાના નંબર મૂકો', en: 'Add page numbers',
+        aboutGu: 'દરેક પાના પર નંબર, 123 કે ૧૨૩ માં', aboutEn: 'A number on every page, as 123 or ૧૨૩',
+        words: 'page number numbering પાનાં ક્રમ નંબર'
+    },
+    {
+        id: 'pdfmark', group: 'pdf', file: 'pdfmark', gu: 'PDF પર watermark', en: 'Watermark a PDF',
+        aboutGu: 'દરેક પાના પર ઝાંખું નામ કે logo', aboutEn: 'A faint name or logo on every page',
+        words: 'watermark copy logo school નકલ વોટરમાર્ક શાળા'
+    },
+    {
+        id: 'pdfnup', group: 'pdf', file: 'pdfnup', gu: 'એક કાગળ પર 2 કે 4 પાનાં', en: '2 or 4 pages on a sheet',
+        aboutGu: 'Print માં કાગળ બચાવો', aboutEn: 'Save paper when printing',
+        words: 'nup print paper save handout કાગળ બચાવો છાપો'
+    },
+    {
+        id: 'pdfhide', group: 'pdf', file: 'pdfhide', gu: 'PDF માં ઢાંકો કે ભૂંસો', en: 'Hide or erase in a PDF',
+        aboutGu: 'આધાર નંબર, header કે logo એક કે બધાં પાનાં પરથી કાઢો', aboutEn: 'Remove an Aadhaar number, header or logo from one page or all',
+        words: 'redact aadhaar aadhar black white box erase remove header footer hide mask ભૂંસો સફેદ આધાર છુપાવો કાળું ઢાંકો'
     },
     {
         id: 'photokb', group: 'photo', file: 'photokb', gu: 'ફોટો-સહી KB માં', en: 'Photo or signature in KB',

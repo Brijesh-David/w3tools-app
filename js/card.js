@@ -150,6 +150,3 @@ export function drawCard(card, row, photo, dpi) {
     }
     return canvas;
 }
-
-// The canvas does not wait for web fonts by itself
-export const loadFonts = () => Promise.all([400, 700].flatMap(weight => ['ક', 'A'].map(letter => document.fonts.load(`${weight} 20px "Hind Vadodara"`, letter)))).catch(() => { /* the phone's own Gujarati font is used */ });
