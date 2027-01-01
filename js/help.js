@@ -29,6 +29,17 @@ export const HELP = {
     img2pdf: [['ફોટા પસંદ કરો અને ↑ ↓ થી ક્રમ ગોઠવો.', 'પાનાનું માપ પસંદ કરીને "PDF બનાવો" દબાવો.'], ['Choose the photos and set their order with ↑ ↓.', 'Choose the page size and press "Make the PDF".']],
     pdf2img: [['PDF પસંદ કરો. અમુક જ પાનાં જોઈએ તો નંબર લખો.', 'Print માટે 300 DPI પસંદ કરો, પછી "ફોટા બનાવો" દબાવો.'], ['Choose the PDF. Write page numbers if you only want some.', 'Choose 300 DPI for printing, then press "Make the photos".']],
     ocr: [['ફોટો કે PDF પસંદ કરો. સીધો, સાફ અને અજવાળામાં લીધેલો ફોટો સારો વંચાય છે.', 'અમુક જ ભાગ જોઈએ તો તેના પર box દોરો.', 'ભાષા પસંદ કરીને "લખાણ કાઢો" દબાવો.', 'ભૂલ હોય તો ત્યાં જ સુધારો, પછી copy કે download કરો.'], ['Choose a photo or PDF. Straight, clear photos in good light are read best.', 'Draw a box if you only want one part.', 'Choose the language and start reading.', 'Correct mistakes in place, then copy or download.']],
+    oldfont: [[
+        'જૂના font માં લખેલું લખાણ copy કરીને મૂકો, અથવા .txt કે Word (.docx) ફાઇલ પસંદ કરો.',
+        'Font આપોઆપ ઓળખાય છે. લખાણ બરાબર ન દેખાય તો font જાતે પસંદ કરો.',
+        'બદલાયેલું લખાણ તપાસો, પછી copy કે download કરો. Word ફાઇલ નવી Word ફાઇલ તરીકે પણ મળે છે.',
+        'GJ-TT font માં "ર" ગાયબ થઈ જાય તો copy ને બદલે ફાઇલ પસંદ કરો.'
+    ], [
+        'Paste text written in an old font, or choose a .txt or Word (.docx) file.',
+        'The font is recognised by itself. If the text looks wrong, choose the font yourself.',
+        'Check the new text, then copy or download it. A Word file can be downloaded as a new Word file.',
+        'If "ર" goes missing with a GJ-TT font, choose the file instead of copying the text.'
+    ]],
     photokb: [['ફોટો પસંદ કરો અને ફોટો કે સહી પસંદ કરો.', 'ફોર્મમાં લખેલું માપ અને KB લખો.', 'ફોટો ઘસીને ગોઠવો અને JPG download કરો.'], ['Choose the photo, and whether it is a photo or a signature.', 'Write the size and KB given in the form.', 'Drag the photo into place and download the JPG.']],
     passport: [['સાદી દીવાલ આગળ સામેથી લીધેલો ફોટો પસંદ કરો.', 'ફોટાનું માપ, કાગળ અને સફેદ કિનારી પસંદ કરો. ચહેરો વચ્ચે આવે તેમ ગોઠવો.', 'PDF download કરો અને print કરતી વખતે "Actual size" કે "100%" પસંદ કરો.', 'પાતળી લીટી પર કાપો. એક ફોટો ફૂટપટ્ટીથી માપી લો: પાસપોર્ટ ફોટો 3.5 × 4.5 cm થવો જોઈએ.'], ['Choose a photo taken from the front against a plain wall.', 'Choose the photo size, paper and white border, and put the face in the middle.', 'Download the PDF and choose "Actual size" or "100%" when printing.', 'Cut along the thin lines. Measure one photo: a passport photo should be 3.5 × 4.5 cm.']],
     idcard: [['Excel ની પહેલી હરોળમાં ખાનાંનાં નામ રાખો: નામ, રોલ નંબર, ધોરણ. પછી ફાઇલ પસંદ કરો.', 'Card કે પ્રમાણપત્ર પસંદ કરો, સંસ્થાનું નામ અને logo ઉમેરો. પોતાની design પણ લઈ શકાય.', 'ફોટાની ફાઇલનાં નામ રોલ નંબર પ્રમાણે રાખો, જેમ કે 12.jpg, અને બધા એકસાથે પસંદ કરો.', 'લખાણ ઘસીને ગોઠવો, → થી બીજાં card જોઈ લો, પછી download કરો.', 'Print માં "Actual size" પસંદ કરો.'], ['Keep column names in the first row of the Excel file: Name, Roll number, Class. Then choose the file.', 'Choose a card or certificate and add the name and logo. Your own design works too.', 'Name the photo files by roll number, such as 12.jpg, and choose them all together.', 'Drag the words into place, look at other cards with →, then download.', 'Choose "Actual size" when printing.']],

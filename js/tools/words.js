@@ -14,6 +14,11 @@ const UNITS = { gu: ['કરોડ', 'લાખ', 'હજાર'], en: ['Crore',
 export function toWords(number, language) {
     if (number === 0) return small[language](0);
     const parts = [];
+    // Gujarati counts on with અબજ (100 crore); English cheques in India stay with crore
+    if (language === 'gu' && number >= 1e9) {
+        parts.push(toWords(Math.floor(number / 1e9), 'gu'), 'અબજ');
+        number %= 1e9;
+    }
     [10000000, 100000, 1000].forEach((size, index) => {
         const count = Math.floor(number / size);
         if (count) parts.push(toWords(count, language), UNITS[language][index]);
