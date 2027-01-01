@@ -14,7 +14,7 @@ $('#aboutPage').innerHTML = `
     <div class="panel">
         <p ${L('w3tools રોજનાં કામ માટેનાં મફત tools છે, ગુજરાતી અને English માં. શિક્ષકો, વિદ્યાર્થીઓ, દુકાનદારો અને ઘરના કામ માટે.', 'w3tools is a set of free tools for everyday jobs, in Gujarati and English: for teachers, students, shopkeepers and the home.')}></p>
         <ul class="points">
-            <li ${L('મફત છે. Account કે login ની જરૂર નથી.', 'Free, without an account or login.')}></li>
+            <li ${L('મફત છે અને મફત જ રહેશે. Account કે login ની જરૂર નથી.', 'Free, and it will stay free. No account or login.')}></li>
             <li ${L('તમારી ફાઇલો ક્યાંય મોકલાતી નથી. બધું કામ તમારા ફોન કે કમ્પ્યુટરમાં જ થાય છે.', 'Your files are not sent anywhere. All the work is done on your own phone or computer.')}></li>
             <li ${L('App તરીકે install થાય છે, અને મોટા ભાગના tools internet વગર ચાલે છે.', 'It installs as an app, and most tools work without internet.')}></li>
         </ul>
@@ -53,7 +53,7 @@ const UPI = 'developer-supply@ptyes', TREATS = [['😋', 'પાણીપુર�
 $('#supportPage').innerHTML = `
     <h1 tabindex="-1" ${L('સહયોગ કરો', 'Support the developer')}></h1>
     <div class="panel">
-        <p ${L('w3tools મફત છે. ગમ્યું હોય તો આગલા update માટે એક નાસ્તો કરાવો 🙏', 'w3tools is free. If you like it, buy a treat to fuel the next update 🙏')}></p>
+        <p ${L('w3tools મફત છે અને મફત જ રહેશે. ગમ્યું હોય તો આગલા update માટે એક નાસ્તો કરાવો 🙏', 'w3tools is free and will stay free. If you like it, buy a treat to fuel the next update 🙏')}></p>
         <div class="buttons treats">${TREATS.map(([picture, gu, en, amount]) => `<button type="button" class="second" data-amount="${amount}" aria-pressed="false">${picture} <span ${L(gu, en)}></span> ₹${amount}${amount === 600 ? '+' : ''}</button>`).join('')}
             <button type="button" class="second" data-amount="" aria-pressed="true" ${L('મારી ઇચ્છા પ્રમાણે', 'Any amount')}></button></div>
     </div>
