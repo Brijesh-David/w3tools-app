@@ -10,6 +10,7 @@ const PICTURES = {
     sort: `<path d="M8 10h22v13H8z" ${G}/><path d="M8 26h30v13H8zM8 42h38v13H8z" ${W}/>${word('ક', 18, 21, 12)}${word('ખ', 18, 37, 12)}${word('ગ', 18, 53, 12)}${line('M52 12v22M46 28l6 7 6-7', 3.4, '#f3b33d')}`,
     text: `<path d="M10 9h44v36H10z" ${W}/>${word('અ', 32, 37, 26)}<rect x="24" y="40" width="32" height="16" rx="8" ${G}/>${word('123', 40, 52.500, 12)}`,
     paper: `<path d="M5 8h54v36H5z" ${W}/><path d="M29 44h6v8h-6zM20 52h24v5H20z" ${G}/>${line('M25 17h27M25 26h27M25 35h17')}<path d="M10 13h9v8h-9zM10 31h9v8h-9z" ${G}/>${line('M11 26l3 3 6-7', 2.8)}`,
+    oldfont: `<path d="M5 9h25v25H5z" ${G}/>${word('©É', 17.500, 27, 15)}<path d="M31 29h28v28H31z" ${W}/>${word('મ', 45, 50, 21)}${line('M37 11c9-2 14 3 14 11M46 18l5 5 5-5', 3.4, '#fff')}`,
     pdfmerge: `<path d="M8 8h22v28H8zM34 8h22v28H34z" ${W}/>${line('M13 16h12M13 23h12M39 16h12M39 23h12')}<path d="M29 30h6v10h7L32 52 22 40h7z" ${G}/>${line('M14 57h36', 4, '#fff')}`,
     pdfsplit: `<path d="M7 10h21v44H7zM36 10h21v44H36z" ${W}/>${line('M12 19h11M12 27h11M41 19h11M41 27h11')}<path d="M32 6v52" stroke="#f3b33d" stroke-width="4" stroke-dasharray="6 5"/><path d="M12 36h11v11H12zM41 36h11v11H41z" ${G}/>`,
     pdfpages: `<path d="M8 20h26v36H8z" ${W}/>${line('M14 30h14M14 38h14M14 46h9')}<path d="M40 30h18v26H40z" ${G}/>${line('M24 13c8-8 22-5 25 7M50 9v12H38', 4, '#fff')}`,

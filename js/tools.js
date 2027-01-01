@@ -28,6 +28,11 @@ export const TOOLS = [
         words: 'word count letters digits અક્ષર ગણતરી આંકડા'
     },
     {
+        id: 'oldfont', group: 'text', file: 'oldfont', gu: 'જૂના font → Unicode', en: 'Old font to Unicode',
+        aboutGu: 'GJ-TT, LMG, Terafont, Saral નું લખાણ સાદા ગુજરાતીમાં', aboutEn: 'Text in GJ-TT, LMG, Terafont or Saral as normal Gujarati',
+        words: 'convert converter non-unicode legacy lmg arun gist isfoc terafont saral hari ghanshyam krishna word docx ફોન્ટ યુનિકોડ ફેરવો જૂનું'
+    },
+    {
         id: 'paper', group: 'pdf', file: 'paper', gu: 'પ્રશ્ન બેંકમાંથી પેપર', en: 'Paper from a question bank',
         aboutGu: 'જોઈતા પ્રશ્નો પસંદ કરો, smart board પર બતાવો કે print કરો', aboutEn: 'Pick questions, then show them on a smart board or print',
         words: 'question bank paper exam test teacher school smart board પ્રશ્નબેંક પ્રશ્નપત્ર પરીક્ષા કસોટી શિક્ષક શાળા બોર્ડ'
