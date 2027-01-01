@@ -28,6 +28,11 @@ export const TOOLS = [
         words: 'word count letters digits અક્ષર ગણતરી આંકડા'
     },
     {
+        id: 'paper', group: 'pdf', file: 'paper', gu: 'પ્રશ્ન બેંકમાંથી પેપર', en: 'Paper from a question bank',
+        aboutGu: 'જોઈતા પ્રશ્નો પસંદ કરો, smart board પર બતાવો કે print કરો', aboutEn: 'Pick questions, then show them on a smart board or print',
+        words: 'question bank paper exam test teacher school smart board પ્રશ્નબેંક પ્રશ્નપત્ર પરીક્ષા કસોટી શિક્ષક શાળા બોર્ડ'
+    },
+    {
         id: 'pdfmerge', group: 'pdf', file: 'pdfmerge', gu: 'PDF જોડો', en: 'Join PDFs',
         aboutGu: 'બે કે વધુ PDF ની એક ફાઇલ બનાવો', aboutEn: 'Make one file from two or more PDFs',
         words: 'merge combine jodo ભેગી'
