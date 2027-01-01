@@ -49,6 +49,14 @@ export function stamp(page, image, { x, y, width, height, angle = 0, opacity = 1
     page.drawImage(image, { x: box.x + left, y: box.y + bottom, width, height, rotate: PDFLib.degrees(turn + angle), opacity });
 }
 
+// A box given in parts of the page (0 to 1, from the top left) as a rectangle in the page's own points
+export function ownBox(page, { x, y, w, h }) {
+    const box = seenBox(page), { width, height } = seenSize(page), turn = turnOf(page);
+    const corners = [[x * width, height - y * height], [(x + w) * width, height - (y + h) * height]].map(([across, up]) => ({ 0: [across, up], 90: [box.width - up, across], 180: [box.width - across, box.height - up], 270: [up, box.height - across] }[turn]));
+    const [left, right] = corners.map(corner => corner[0]).sort((a, b) => a - b), [bottom, top] = corners.map(corner => corner[1]).sort((a, b) => a - b);
+    return { x: box.x + left, y: box.y + bottom, width: right - left, height: top - bottom };
+}
+
 /* ---------- One file in, options, a preview and one file out ---------- */
 // build(source, sample) returns the finished PDFDocument; with sample it only needs the first changed page
 export function makePdfForm(root, { id, options, run, ending, build, ready = () => true }) {

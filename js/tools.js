@@ -43,6 +43,11 @@ export const TOOLS = [
         words: 'rotate reorder order આડું ઊભું ક્રમ'
     },
     {
+        id: 'pdfcrop', group: 'pdf', file: 'pdfcrop', gu: 'PDF કાપો (crop)', en: 'Crop a PDF',
+        aboutGu: 'પાનાનો જોઈતો ભાગ રાખીને નવી PDF બનાવો', aboutEn: 'Keep a part of the pages as a new PDF',
+        words: 'crop cut trim margin કિનારી કાપો ભાગ'
+    },
+    {
         id: 'pdfsmall', group: 'pdf', file: 'pdfsmall', gu: 'PDF નાની કરો (KB)', en: 'Make a PDF smaller (KB)',
         aboutGu: 'ફોર્મની KB મર્યાદામાં PDF લાવો', aboutEn: 'Bring a PDF under a KB limit',
         words: 'compress reduce size form upload ફોર્મ મોટી'
@@ -83,9 +88,9 @@ export const TOOLS = [
         words: 'nup print paper save handout કાગળ બચાવો છાપો'
     },
     {
-        id: 'pdfhide', group: 'pdf', file: 'pdfhide', gu: 'PDF માં વિગત ઢાંકો', en: 'Hide details in a PDF',
-        aboutGu: 'આધાર નંબર જેવી વિગત કાયમ માટે કાઢો', aboutEn: 'Remove details such as an Aadhaar number for good',
-        words: 'redact aadhaar aadhar black hide mask આધાર છુપાવો કાળું ઢાંકો'
+        id: 'pdfhide', group: 'pdf', file: 'pdfhide', gu: 'PDF માં ઢાંકો કે ભૂંસો', en: 'Hide or erase in a PDF',
+        aboutGu: 'આધાર નંબર, header કે logo એક કે બધાં પાનાં પરથી કાઢો', aboutEn: 'Remove an Aadhaar number, header or logo from one page or all',
+        words: 'redact aadhaar aadhar black white box erase remove header footer hide mask ભૂંસો સફેદ આધાર છુપાવો કાળું ઢાંકો'
     },
     {
         id: 'photokb', group: 'photo', file: 'photokb', gu: 'ફોટો-સહી KB માં', en: 'Photo or signature in KB',

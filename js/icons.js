@@ -12,6 +12,7 @@ const PICTURES = {
     pdfmerge: `<path d="M8 8h22v28H8zM34 8h22v28H34z" ${W}/>${line('M13 16h12M13 23h12M39 16h12M39 23h12')}<path d="M29 30h6v10h7L32 52 22 40h7z" ${G}/>${line('M14 57h36', 4, '#fff')}`,
     pdfsplit: `<path d="M7 10h21v44H7zM36 10h21v44H36z" ${W}/>${line('M12 19h11M12 27h11M41 19h11M41 27h11')}<path d="M32 6v52" stroke="#f3b33d" stroke-width="4" stroke-dasharray="6 5"/><path d="M12 36h11v11H12zM41 36h11v11H41z" ${G}/>`,
     pdfpages: `<path d="M8 20h26v36H8z" ${W}/>${line('M14 30h14M14 38h14M14 46h9')}<path d="M40 30h18v26H40z" ${G}/>${line('M24 13c8-8 22-5 25 7M50 9v12H38', 4, '#fff')}`,
+    pdfcrop: `<path d="M14 12h38v42H14z" ${W}/><path d="M21 21h22v22H21z" ${G}/>${line('M26 28h12M26 35h8')}${line('M16 4v43h43M5 16h43v43', 5, '#1a2140')}`,
     pdfsmall: `<path d="M8 6h30v38H8z" ${W}/>${line('M14 15h18M14 23h18M14 31h11')}<path d="M36 34h20v24H36z" ${G}/>${word('KB', 46, 50, 12)}${line('M56 14L46 24M45 15v10h10', 3.6, '#f3b33d')}`,
     img2pdf: `<path d="M6 9h32v25H6z" ${G}/><path d="M9 31l8-11 7 8 4-5 7 8z" ${C}/><circle cx="30" cy="16" r="3" ${W}/><path d="M30 26h27v32H30z" ${W}/>${word('PDF', 43.500, 46, 12.500)}`,
     pdf2img: `<path d="M7 6h27v32H7z" ${W}/>${word('PDF', 20.500, 26, 12.500)}<path d="M24 31h34v26H24z" ${G}/><path d="M27 54l9-12 7 8 5-5 7 9z" ${C}/><circle cx="50" cy="38" r="3" ${W}/>`,

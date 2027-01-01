@@ -3,8 +3,9 @@ import { $, L, LA, say, onLang } from './core.js';
 import { view, editPdf, drawPage, showProblem, clearStatus, kb } from './pdf.js';
 
 // item: { page (from 1, or null for every page), x, y, w, h, canvas, label }. Places are parts of the page, from 0 to 1.
-// With a canvas the item keeps the shape of its picture; without one it is a box of any shape.
-export function makePageEditor(root, { id, tools, panel = '', changes = true, onOpen = () => {}, onSelect = () => {} }) {
+// With a canvas the item keeps the shape of its picture; without one it is a box of any shape, filled with
+// what look(item, view) returns. With `frame` the boxes show what is kept: the rest of the page is darkened.
+export function makePageEditor(root, { id, tools, panel = '', changes = true, frame = false, look = null, onOpen = () => {}, onSelect = () => {} }) {
     root.innerHTML = `
         <div class="panel">
             <label for="${id}File" ${L('PDF પસંદ કરો', 'Choose a PDF')}></label>
@@ -16,7 +17,7 @@ export function makePageEditor(root, { id, tools, panel = '', changes = true, on
             <p class="note" ${L('પાના પર જ્યાં મૂકવું હોય ત્યાં પહેલાં દબાવો, પછી ઉપરનું બટન દબાવો. ઘસીને ખસેડો, ખૂણો ખેંચીને માપ બદલો.', 'Tap the place on the page first, then the button above. Drag to move, pull the corner to change the size.')}></p>
             <div class="preview">
                 <div class="buttons"><button type="button" class="second" id="${id}Before" ${LA('aria-label', 'આગલું પાનું', 'Previous page')}>←</button><span id="${id}Which" aria-live="polite"></span><button type="button" class="second" id="${id}After" ${LA('aria-label', 'પછીનું પાનું', 'Next page')}>→</button></div>
-                <div class="stage edit-stage" id="${id}Stage"><canvas id="${id}View" role="img" ${LA('aria-label', 'PDF નું પાનું', 'Page of the PDF')}></canvas><div class="edit-spot" id="${id}Spot" hidden></div></div>
+                <div class="stage edit-stage${frame ? ' framing' : ''}" id="${id}Stage"><canvas id="${id}View" role="img" ${LA('aria-label', 'PDF નું પાનું', 'Page of the PDF')}></canvas><div class="edit-spot" id="${id}Spot" hidden></div></div>
             </div>
             <div class="edit-panel" id="${id}Panel" hidden>
                 ${panel}
@@ -93,6 +94,7 @@ export function makePageEditor(root, { id, tools, panel = '', changes = true, on
         const node = nodes.get(item);
         if (!node) return;
         node.style.cssText = `left:${item.x * 100}%;top:${item.y * 100}%;width:${item.w * 100}%;height:${heightOf(item) * 100}%`;
+        if (look) node.style.background = look(item, el('View'));
         node.setAttribute('aria-pressed', item === selected);
         node.setAttribute('aria-label', item.label());
     }
@@ -101,7 +103,7 @@ export function makePageEditor(root, { id, tools, panel = '', changes = true, on
         nodes.clear();
         for (const item of items.filter(item => item.page === null || item.page === current)) {
             const node = document.createElement('div');
-            node.className = item.canvas ? 'edit-item' : 'edit-item covering';
+            node.className = 'edit-item';
             node.tabIndex = 0;
             node.setAttribute('role', 'button');
             if (item.canvas) node.append(item.canvas);
@@ -193,9 +195,9 @@ export function makePageEditor(root, { id, tools, panel = '', changes = true, on
     return {
         get file() { return file; }, get pdf() { return pdf; }, get items() { return items; }, get selected() { return selected; }, get size() { return size; },
         // Puts a new item where the person tapped, or in the middle. `middle`: that spot is the middle of the item, not its left edge.
-        add(item, middle = true) {
+        add(item, middle = true, everywhere = false) {
             items = [...items, item];
-            item.page = current;
+            item.page = everywhere ? null : current;
             const { x, y } = spot || { x: 0.5, y: 0.4 }, height = heightOf(item);
             moveTo(item, middle || !spot ? x - item.w / 2 : x, y - height / 2);
             setSpot(null);
@@ -210,7 +212,7 @@ export function makePageEditor(root, { id, tools, panel = '', changes = true, on
             item.w = w;
             build();
         },
-        select, resize,
+        select, resize, moveTo, refresh: () => nodes.forEach((node, item) => place(item)),
         placesOn: number => items.filter(item => item.page === null || item.page === number)
     };
 }
