@@ -1,6 +1,9 @@
 import { $, $$, L, applyLang, setLang, lang, t, say, store } from './core.js';
 import { GROUPS, TOOLS } from './tools.js';
 import { toolPicture, groupPicture } from './icons.js';
+import { HELP } from './help.js';
+import { showInfo, infoAt } from './info.js';
+import { markWanted } from './mark.js';
 
 const settings = store.get('settings', {});
 const saveSetting = (key, value) => { settings[key] = value; store.set('settings', settings); };
@@ -46,8 +49,15 @@ const pages = new Map();
 
 async function openPage(moveFocus) {
     const tool = toolAt(location.pathname), group = groupAt(location.pathname);
-    if (!tool && !group && location.pathname !== '/') history.replaceState(null, '', '/');
-    $('#home').hidden = Boolean(tool);
+    const info = infoAt(location.pathname);
+    if (!tool && !group && !info && location.pathname !== '/') history.replaceState(null, '', '/');
+    $('#home').hidden = Boolean(tool || info);
+    $('#infoPage').hidden = !info;
+    if (info) {
+        showInfo(info.id);
+        scrollTo(0, 0);
+        if (moveFocus) $('#infoPage h1:not([hidden] *)').focus({ preventScroll: true });
+    }
     $('#toolPage').hidden = !tool;
     pages.forEach((page, id) => { page.hidden = id !== tool?.id; });
     if (group) {
@@ -56,6 +66,7 @@ async function openPage(moveFocus) {
         saveSetting('group', group.id);
     }
     updateTitle();
+    if (info) return;
     if (!tool) return showTools();
 
     const home = GROUPS.find(item => item.id === tool.group);
@@ -66,6 +77,11 @@ async function openPage(moveFocus) {
     $('#backLink').href = `/c/${tool.group}`;
     say($('#backLink'), `← ${home.gu}`, `← ${home.en}`);
     say($('#moreTitle'), `${home.gu}: બીજા tools`, `${home.en}: other tools`);
+    $('#toolHelp').hidden = !HELP[tool.id];
+    $('#toolHelp').open = false;
+    $('#toolHelp ol').innerHTML = HELP[tool.id] ? HELP[tool.id][0].map((step, index) => `<li ${L(step, HELP[tool.id][1][index])}></li>`).join('') : '';
+    applyLang($('#toolHelp'));
+    $('#markChoice').hidden = !(tool.group === 'pdf' && tool.id !== 'pdf2img') && !['passport', 'idcard'].includes(tool.id);
     $('#moreTools').innerHTML = TOOLS.filter(other => other.group === tool.group && other !== tool).map(tile).join('');
     applyLang($('#moreTools'));
     scrollTo(0, 0);
@@ -89,7 +105,7 @@ async function openPage(moveFocus) {
 }
 
 function updateTitle() {
-    const shown = toolAt(location.pathname) || groupAt(location.pathname);
+    const shown = toolAt(location.pathname) || groupAt(location.pathname) || infoAt(location.pathname);
     document.title = shown ? `${t(shown.gu, shown.en)} – w3tools` : t('w3tools – રોજના કામના tools', 'w3tools – everyday tools');
 }
 
@@ -113,6 +129,15 @@ $('#themeButton').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     saveSetting('theme', next);
+});
+
+/* ---------- The name of the app in PDFs ---------- */
+const showMark = () => $$('[data-mark]').forEach(box => { box.checked = markWanted(); });
+document.addEventListener('change', event => {
+    if (!event.target.matches('[data-mark]')) return;
+    saveSetting('mark', event.target.checked);
+    showMark();
+    dispatchEvent(new Event('markchange'));
 });
 
 /* ---------- Install as an app ---------- */
@@ -146,3 +171,4 @@ if ('serviceWorker' in navigator) {
 
 applyLang();
 openPage(false);
+showMark();

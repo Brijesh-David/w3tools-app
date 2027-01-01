@@ -141,17 +141,19 @@ export async function padJpeg(blob, size) {
 }
 
 // A PDF with one picture that fills a page of the given size in millimetres
-export async function jpegToPdf(blob, pixelWidth, pixelHeight, widthMm, heightMm) {
+export async function jpegToPdf(blob, pixelWidth, pixelHeight, widthMm, heightMm, mark = '') {
     const points = mm => (mm * 72 / 25.4).toFixed(2), width = points(widthMm), height = points(heightMm);
     const picture = new Uint8Array(await blob.arrayBuffer()), encoder = new TextEncoder();
-    const drawing = `q ${width} 0 0 ${height} 0 0 cm /P Do Q`;
+    // `mark` is a line of plain Latin letters in faint grey at the foot of the page
+    const words = mark ? ` BT 0.66 0.66 0.69 rg /F 6.5 Tf ${(width - mark.length * 3.2 - 12).toFixed(2)} 5 Td (${mark.replace(/[\\()]/g, '\\$&')}) Tj ET` : '';
+    const drawing = `q ${width} 0 0 ${height} 0 0 cm /P Do Q${words}`;
     const parts = [], offsets = [];
     let length = 0;
     const add = part => { const data = typeof part === 'string' ? encoder.encode(part) : part; parts.push(data); length += data.length; };
     add('%PDF-1.4\n');
     [
         ['<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>'], ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
-        [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << /P 4 0 R >> >> /Contents 5 0 R >>`],
+        [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /XObject << /P 4 0 R >> /Font << /F << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 5 0 R >>`],
         [`<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${picture.length} >>\nstream\n`, picture, '\nendstream'],
         [`<< /Length ${drawing.length} >>\nstream\n${drawing}\nendstream`]
     ].forEach((body, index) => {

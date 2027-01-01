@@ -1,6 +1,7 @@
 // Shared by the PDF tools and the OCR tool. PDF.js draws pages, pdf-lib writes new files.
 import { loadScript, latinDigits, say, UserError } from './core.js';
 import { makeCanvas } from './photo.js';
+import { markPages } from './mark.js';
 
 const PDFJS = '/vendor/pdfjs';
 export const isPdf = file => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -89,7 +90,10 @@ export async function editPdf(file) {
     }
     return pdf;
 }
-export const toBlob = async pdf => new Blob([await pdf.save()], { type: 'application/pdf' });
+export async function toBlob(pdf) {
+    await markPages(pdf);
+    return new Blob([await pdf.save()], { type: 'application/pdf' });
+}
 
 /* ---------- Running a slow job from a button ---------- */
 export function onRun(button, status, job) {

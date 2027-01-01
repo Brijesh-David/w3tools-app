@@ -16,11 +16,15 @@
 - Time: age, dates, timer and stopwatch, event countdown
 - Units: land area, unit converter, number systems
 
+## Releasing a version
+
+Change the version in `js/version.js` (with a line in `NEWS`) and in `version.json`. Both must be the same: open apps compare them to offer an update.
+
 ## Adding a tool
 
 1. Create `js/tools/<file>.js` that exports `mount(root, tool)`. Use `L('ગુજરાતી', 'English')` for text in both languages.
 2. Add it to `TOOLS` in `js/tools.js`.
-3. Draw its picture in `js/icons.js`.
+3. Draw its picture in `js/icons.js`, and write its steps in `js/help.js` if it needs any.
 4. Add its file name to `SHELL` in `sw.js` so that it works offline.
 
 ## Libraries in `vendor`

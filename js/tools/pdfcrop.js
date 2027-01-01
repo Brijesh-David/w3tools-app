@@ -44,7 +44,7 @@ export function mount(root) {
             used.add(index);
             page.setMediaBox(area.x, area.y, area.width, area.height);
             page.setCropBox(area.x, area.y, area.width, area.height);
-            ['BleedBox', 'TrimBox', 'ArtBox'].forEach(name => page.node.delete(PDFName.of(name)));
+            ['BleedBox', 'TrimBox', 'ArtBox', 'W3toolsMark'].forEach(name => page.node.delete(PDFName.of(name)));
             result.addPage(page);
         }
         const blob = await toBlob(result);
