@@ -109,8 +109,8 @@ export async function readPage(pdf, number, columns, way) {
         inked = true;
         const left = Math.min(...lines.map(line => line.left)), right = Math.max(...lines.map(line => line.right));
         const kinds = way === 'auto' ? sortLines(lines) : lines.map(() => 'part');
-        // Choices such as (B), a figure, or words a little further in than the numbers of the questions
-        const asking = lines.find((line, index) => kinds[index] === 'question'), further = line => (line.bottom - line.top > 34 && line.text.length < 40) || (Boolean(asking) && line.left - asking.left > 6 && line.left - asking.left < 40);
+        // Choices such as (B), or words a little further in than the numbers of the questions
+        const asking = lines.find((line, index) => kinds[index] === 'question'), further = line => Boolean(asking) && line.bottom - line.top < 34 && line.left - asking.left > 6 && line.left - asking.left < 40;
         let block = -1;
         lines.forEach((line, index) => {
             if (kinds[index] !== 'more' || index === 0) block++;
