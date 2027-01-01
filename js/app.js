@@ -21,6 +21,19 @@ $('#groups').innerHTML = GROUPS.map(group => `
         <span><strong ${L(group.gu, group.en)}></strong><small ${L(`${TOOLS.filter(tool => tool.group === group.id).length} tools`, `${TOOLS.filter(tool => tool.group === group.id).length} tools`)}></small></span></a>`).join('');
 $('#tools').innerHTML = TOOLS.map(tile).join('');
 
+/* ---------- The last five tools, on this device only ---------- */
+const RECENT = 5;
+const recentTools = () => store.get('recent', []).map(id => TOOLS.find(tool => tool.id === id)).filter(Boolean).slice(0, RECENT);
+function rememberTool(id) {
+    store.set('recent', [id, ...recentTools().map(tool => tool.id).filter(other => other !== id)].slice(0, RECENT));
+}
+function showRecent() {
+    const tools = recentTools();
+    $('#recent').hidden = tools.length === 0 || $('#search').value.trim() !== '';
+    $('#recentTools').innerHTML = tools.map(tool => `<li><a class="recent c-${tool.group}" href="/${tool.id}">${toolPicture(tool.id)}<span ${L(tool.gu, tool.en)}></span></a></li>`).join('');
+    applyLang($('#recentTools'));
+}
+
 let shownGroup = GROUPS.find(group => group.id === settings.group) || GROUPS[0];
 
 function showTools() {
@@ -41,6 +54,7 @@ function showTools() {
     if (words.length) say($('#shelfTitle'), 'મળેલાં tools', 'Tools found');
     else say($('#shelfTitle'), shownGroup.gu, shownGroup.en);
     $('#noResult').hidden = found > 0;
+    showRecent();
 }
 $('#search').addEventListener('input', showTools);
 
@@ -69,6 +83,7 @@ async function openPage(moveFocus) {
     if (info) return;
     if (!tool) return showTools();
 
+    rememberTool(tool.id);
     const home = GROUPS.find(item => item.id === tool.group);
     $('#toolHead').className = `c-${tool.group}`;
     $('#toolPicture').innerHTML = toolPicture(tool.id);
