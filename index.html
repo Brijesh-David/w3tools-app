@@ -56,9 +56,21 @@
             <div id="toolPicture"></div>
             <div><h1 id="toolTitle" tabindex="-1"></h1><p id="toolAbout"></p></div>
         </div>
+        <details id="toolHelp" class="help" hidden><summary data-gu="કેવી રીતે વાપરવું?" data-en="How to use it"></summary><ol></ol></details>
         <div id="toolBody"></div>
+        <label class="check mark-choice" id="markChoice" hidden><input type="checkbox" data-mark><span data-gu="PDF માં નીચે ઝાંખા અક્ષરે app નું નામ અને version રાખો" data-en="Keep the name and version of the app in faint letters at the foot of the PDF"></span></label>
         <nav aria-labelledby="moreTitle"><h2 id="moreTitle"></h2><ul id="moreTools" class="tiles"></ul></nav>
     </main>
+    <main id="infoPage" hidden>
+        <a class="back" href="/" data-gu="← બધાં tools" data-en="← All tools"></a>
+        <div id="aboutPage" hidden></div>
+        <div id="helpPage" hidden></div>
+    </main>
+    <footer class="foot">
+        <p><strong>w3tools</strong> <span id="footVersion"></span></p>
+        <nav data-attr="aria-label" data-attr-gu="App વિશે" data-attr-en="About the app"><a href="/help" data-gu="મદદ" data-en="Help"></a><a href="/about" data-gu="અમારા વિશે" data-en="About us"></a></nav>
+        <div id="updateBox" role="status" hidden><span id="updateText"></span> <button type="button" id="updateButton" data-gu="હમણાં update કરો" data-en="Update now"></button></div>
+    </footer>
     <noscript>આ app માટે JavaScript ચાલુ કરો. Please turn on JavaScript.</noscript>
 </body>
 </html>

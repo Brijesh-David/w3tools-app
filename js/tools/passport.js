@@ -1,4 +1,5 @@
 import { $, L, say, download, parseNumber } from '../core.js';
+import { MARK, markWanted } from '../mark.js';
 import { makeCropper, makeCanvas, toJpeg, setJpegDpi, jpegToPdf } from '../photo.js';
 
 const DPI = 300, GAP = 1.5, EDGE = 3; // millimetres
@@ -87,6 +88,6 @@ export function mount(root) {
     el('passJpg').addEventListener('click', async () => download(await jpeg(), 'passport-photos.jpg'));
     el('passPdf').addEventListener('click', async () => {
         const sheet = el('passSheet');
-        download(await jpegToPdf(await jpeg(), sheet.width, sheet.height, plan.pageWidth, plan.pageHeight), 'passport-photos.pdf');
+        download(await jpegToPdf(await jpeg(), sheet.width, sheet.height, plan.pageWidth, plan.pageHeight, markWanted() ? MARK : ''), 'passport-photos.pdf');
     });
 }

@@ -5,7 +5,7 @@ const APP = 'w3tools-app';
 const VENDOR = 'w3tools-vendor-1';
 const SHELL = [
     '/', '/css/app.css', '/manifest.webmanifest', '/icons/logo.svg', '/icons/icon-192.png',
-    '/js/boot.js', '/js/core.js', '/js/tools.js', '/js/icons.js', '/js/app.js', '/js/dates.js', '/js/photo.js', '/js/pdf.js', '/js/filelist.js', '/js/sheet.js', '/js/card.js', '/js/pdfstamp.js', '/js/pdfedit.js', '/js/lines.js', '/js/paperlayout.js', '/js/ocr-engine.js',
+    '/js/boot.js', '/js/core.js', '/js/tools.js', '/js/icons.js', '/js/app.js', '/js/version.js', '/js/mark.js', '/js/help.js', '/js/info.js', '/js/dates.js', '/js/photo.js', '/js/pdf.js', '/js/filelist.js', '/js/sheet.js', '/js/card.js', '/js/pdfstamp.js', '/js/pdfedit.js', '/js/lines.js', '/js/paperlayout.js', '/js/ocr-engine.js',
     ...[
         'ocr', 'sort', 'text', 'paper', 'pdfmerge', 'pdfsplit', 'pdfpages', 'pdfcrop', 'pdfsmall', 'img2pdf', 'pdf2img', 'pdfnumber', 'pdfmark', 'pdfsign', 'pdftext', 'pdfnup', 'pdfhide', 'photokb', 'passport', 'idcard', 'contacts', 'whatsapp', 'qr', 'password', 'words', 'emi', 'gst', 'percent',
         'age', 'dates', 'timer', 'countdown', 'units', 'bases'
@@ -76,5 +76,6 @@ async function fromApp(event) {
 self.addEventListener('fetch', event => {
     const url = new URL(event.request.url);
     if (event.request.method !== 'GET' || url.origin !== location.origin) return;
+    if (url.pathname === '/version.json') return; // always asked from the network: it tells whether a newer version is out
     event.respondWith(url.pathname.startsWith('/vendor/') ? fromVendor(event) : fromApp(event));
 });

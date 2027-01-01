@@ -41,13 +41,18 @@ export function seenSize(page) {
     const { width, height } = seenBox(page);
     return turnOf(page) % 180 ? { width: height, height: width } : { width, height };
 }
+// A point measured from the lower left corner of the page as it is seen, in the page's own points
+export function ownPoint(page, across, up) {
+    const box = seenBox(page), turn = turnOf(page), [x, y] = { 0: [across, up], 90: [box.width - up, across], 180: [box.width - across, box.height - up], 270: [up, box.height - across] }[turn];
+    return { x: box.x + x, y: box.y + y, turn };
+}
 export function stamp(page, image, { x, y, width, height, angle = 0, opacity = 1 }) {
-    const box = seenBox(page), turn = turnOf(page), seen = seenSize(page), radians = angle * Math.PI / 180;
+    const seen = seenSize(page), radians = angle * Math.PI / 180;
     // The lower left corner of the picture after turning it around its middle, measured upwards
     const across = x + width / 2 - Math.cos(radians) * width / 2 + Math.sin(radians) * height / 2;
     const up = seen.height - y - height / 2 - Math.sin(radians) * width / 2 - Math.cos(radians) * height / 2;
-    const [left, bottom] = { 0: [across, up], 90: [box.width - up, across], 180: [box.width - across, box.height - up], 270: [up, box.height - across] }[turn];
-    page.drawImage(image, { x: box.x + left, y: box.y + bottom, width, height, rotate: PDFLib.degrees(turn + angle), opacity });
+    const place = ownPoint(page, across, up);
+    page.drawImage(image, { x: place.x, y: place.y, width, height, rotate: PDFLib.degrees(place.turn + angle), opacity });
 }
 
 // A box given in parts of the page (0 to 1, from the top left) as a rectangle in the page's own points
@@ -118,6 +123,7 @@ export function makePdfForm(root, { id, options, run, ending, build, ready = () 
         }
     });
     el('Work').addEventListener('input', refresh);
+    addEventListener('markchange', refresh);
     onRun(el('Run'), el('Status'), async show => {
         clearTimeout(timer);
         turn++;
