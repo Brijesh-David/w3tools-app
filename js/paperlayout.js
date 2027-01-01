@@ -44,7 +44,7 @@ function flow(groups, room, titleRoom, columns) {
 }
 
 // Board: the largest letters with which everything fits on the wanted number of screens. A4: letters of normal size.
-export function arrange(parts, title, shapeName, screens, size = 1) {
+function arrangeRun(parts, title, shapeName, screens, size) {
     const shape = SHAPES[shapeName], wide = shape.width - 2 * shape.margin, high = shape.height - 2 * shape.margin;
     const groups = group(parts), content = Math.max(60, ...parts.map(part => part.right - part.left)), lines = title.trim() ? title.trim().split('\n').length : 0, titleRoom = lines ? lines * TITLE * 1.5 + 5 : 0;
     const attempt = (columns, scale) => ({ columns, scale, ...flow(groups, high / scale, titleRoom, columns) });
@@ -93,41 +93,47 @@ function darken(canvas) {
     context.drawImage(canvas, 0, 0);
 }
 
-// Draws the pages of a layout one after the other: sharpness is in dots per point of the finished page
-export async function drawLayout(pdf, plan, sharpness, { bold, only, each }) {
-    const sheets = new Map(), { shape, scale } = plan;
-    const wanted = plan.spots.filter(spot => only === undefined || spot.page === only);
-    const sheet = page => {
-        if (!sheets.has(page)) {
-            const made = makeCanvas(shape.width * sharpness, shape.height * sharpness);
-            if (page === 0 && plan.title) {
-                const { canvas, em } = drawWords(plan.title, { bold: true, centre: true }), size = TITLE * scale * sharpness / em, width = Math.min(canvas.width * size, made.canvas.width - 2 * shape.margin * sharpness), height = width * canvas.height / canvas.width;
-                made.context.drawImage(canvas, (made.canvas.width - width) / 2, shape.margin * sharpness, width, height);
-            }
-            sheets.set(page, made);
+// The whole paper. With `apart` every page of the question bank starts a new page; what goes on from the page before stays with its question.
+export function arrange(parts, title, shapeName, screens, size = 1, apart = false) {
+    const runs = [];
+    for (const part of parts) {
+        const run = runs.at(-1);
+        if (!run || (apart && part.page !== run.page && !part.goesOn && !(run.goesOn === part.page && part.kind === 'more'))) runs.push({ page: part.page, parts: [part] });
+        else {
+            run.parts.push(part);
+            if (part.goesOn) run.goesOn = part.page;
         }
-        return sheets.get(page);
-    };
-    if (only !== undefined) sheet(only); else for (let page = 0; page < plan.pages; page++) sheet(page);
+    }
+    const plans = runs.map((run, index) => arrangeRun(run.parts, index ? '' : title, shapeName, screens, size));
+    return { shape: SHAPES[shapeName], scale: Math.min(...plans.map(plan => plan.scale)), pages: plans.reduce((sum, plan) => sum + plan.pages, 0), places: plans.flatMap(plan => Array.from({ length: plan.pages }, (_, page) => ({ plan, page }))) };
+}
+
+// Draws one page of a layout: sharpness is in dots per point of the finished page
+export async function drawLayout(pdf, layout, number, sharpness, bold) {
+    const { plan, page: only } = layout.places[number], { shape, scale } = plan, wanted = plan.spots.filter(spot => spot.page === only);
+    const { canvas, context } = makeCanvas(shape.width * sharpness, shape.height * sharpness), factor = scale * sharpness, titleRoom = only ? 0 : plan.titleRoom * scale;
+    if (only === 0 && plan.title) {
+        const words = drawWords(plan.title, { bold: true, centre: true }), size = TITLE * factor / words.em;
+        const width = Math.min(words.canvas.width * size, canvas.width - 2 * shape.margin * sharpness), height = width * words.canvas.height / words.canvas.width;
+        context.drawImage(words.canvas, (canvas.width - width) / 2, shape.margin * sharpness, width, height);
+    }
     // Every page of the question bank is drawn once, as sharp as it will be shown
-    const numbers = [...new Set(wanted.map(spot => spot.part.page))];
-    for (const [index, number] of numbers.entries()) {
-        each?.(index + 1, numbers.length);
-        const source = await drawPage(pdf, number, scale * sharpness * 72, 6000), ratio = source.canvas.width / source.width;
-        if (bold) darken(source.canvas);
-        for (const { part, page, column, y } of wanted.filter(spot => spot.part.page === number)) {
-            const { context } = sheet(page), spare = Math.max(0, plan.columnWidth - plan.content * scale) / (plan.columns === 1 ? 2 : Infinity);
-            const x = (shape.margin + spare + column * (plan.columnWidth + shape.gap)) * sharpness, factor = scale * sharpness;
-            context.drawImage(source.canvas, part.left * ratio, part.top * ratio, (part.right - part.left) * ratio, (part.bottom - part.top) * ratio,
-                x, (shape.margin + y * scale) * sharpness, (part.right - part.left) * factor, (part.bottom - part.top) * factor);
+    for (const source of new Set(wanted.map(spot => spot.part.page))) {
+        const drawn = await drawPage(pdf, source, factor * 72, 6000), ratio = drawn.canvas.width / drawn.width;
+        if (bold) darken(drawn.canvas);
+        // A single column stands in the middle
+        const spare = plan.columns === 1 ? Math.max(0, plan.columnWidth - plan.content * scale) / 2 : 0;
+        for (const { part, column, y } of wanted.filter(spot => spot.part.page === source)) {
+            const width = part.right - part.left, height = part.bottom - part.top;
+            context.drawImage(drawn.canvas, part.left * ratio, part.top * ratio, width * ratio, height * ratio,
+                (shape.margin + spare + column * (plan.columnWidth + shape.gap)) * sharpness, (shape.margin + y * scale) * sharpness, width * factor, height * factor);
         }
-        source.canvas.width = 0; // gives the memory back at once
+        drawn.canvas.width = 0; // gives the memory back at once
     }
     // A thin line between the columns
-    for (const [page, { context, canvas }] of sheets) {
-        context.fillStyle = '#c3c8da';
-        const used = Math.max(0, ...wanted.filter(spot => spot.page === page).map(spot => spot.column));
-        for (let column = 1; column <= used; column++) context.fillRect(Math.round((shape.margin + column * (plan.columnWidth + shape.gap) - shape.gap / 2) * sharpness), (shape.margin + (page ? 0 : plan.titleRoom * scale)) * sharpness, Math.max(1, sharpness * 0.7), canvas.height - (2 * shape.margin + (page ? 0 : plan.titleRoom * scale)) * sharpness);
+    context.fillStyle = '#c3c8da';
+    for (let column = 1; column <= Math.max(0, ...wanted.map(spot => spot.column)); column++) {
+        context.fillRect(Math.round((shape.margin + column * (plan.columnWidth + shape.gap) - shape.gap / 2) * sharpness), (shape.margin + titleRoom) * sharpness, Math.max(1, sharpness * 0.7), canvas.height - (2 * shape.margin + titleRoom) * sharpness);
     }
-    return [...sheets.entries()].sort((a, b) => a[0] - b[0]).map(([, { canvas }]) => canvas);
+    return canvas;
 }
