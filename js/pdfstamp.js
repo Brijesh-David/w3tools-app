@@ -6,7 +6,7 @@ import { newPdf, editPdf, toBlob, view, drawPage, onRun, showProblem, clearStatu
 export const EM = 100; // letters are drawn 100 pixels high, about 600 dots per inch at 12 points
 
 // pdf-lib cannot join Gujarati letters, so the browser writes them on a see-through canvas
-export function drawWords(words, { colour = '#1a2140', bold = false } = {}) {
+export function drawWords(words, { colour = '#1a2140', bold = false, centre = false } = {}) {
     const lines = words.split('\n'), font = `${bold ? 700 : 400} ${EM}px "Hind Vadodara", "Noto Sans Gujarati", "Nirmala UI", sans-serif`, edge = EM * 0.1;
     const canvas = document.createElement('canvas'), context = canvas.getContext('2d');
     context.font = font;
@@ -18,7 +18,8 @@ export function drawWords(words, { colour = '#1a2140', bold = false } = {}) {
     context.scale(scale, scale);
     context.font = font;
     context.fillStyle = colour;
-    lines.forEach((line, index) => context.fillText(line, edge, EM * (index * 1.5 + 1.08)));
+    context.textAlign = centre ? 'center' : 'left';
+    lines.forEach((line, index) => context.fillText(line, centre ? width / 2 : edge, EM * (index * 1.5 + 1.08)));
     return { canvas, em: EM * scale };
 }
 
