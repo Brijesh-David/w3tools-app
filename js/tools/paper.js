@@ -66,7 +66,7 @@ export function mount(root) {
                 <div class="fields paper-options">
                     <div><label for="paperShape" ${L('પેજનું માપ', 'Page size')}></label><select id="paperShape"><option value="a4" ${L('A4 પેજ (print, PDF, PNG)', 'A4 pages (print, PDF, PNG)')}></option><option value="board" ${L('Smart board ના માપનું (આડું)', 'Size of a smart board (wide)')}></option></select></div>
                     <div id="paperScreensBox"><label for="paperScreens" ${L('કેટલી screen માં? (વધુ screen = મોટા અક્ષર)', 'On how many screens? (more screens, larger letters)')}></label><select id="paperScreens">${[1, 2, 3, 4, 5, 6, 8, 10].map(count => `<option>${count}</option>`).join('')}</select></div>
-                    <div id="paperSizeBox" hidden><label for="paperSize" ${L('અક્ષર', 'Letters')}></label><select id="paperSize"><option value="0.75" ${L('નાના (2 કૉલમ)', 'Small (2 columns)')}></option><option value="1" selected ${L('સામાન્ય', 'Normal')}></option><option value="1.3" ${L('મોટા', 'Large')}></option></select></div>
+                    <div id="paperSheetsBox"><label for="paperSheets" ${L('કેટલા A4 પેજમાં ગોઠવવું?', 'On how many A4 pages?')}></label><select id="paperSheets"><option value="0" ${L('આપોઆપ (સૌથી મોટા અક્ષર)', 'Automatic (largest letters)')}></option>${[1, 2, 3, 4, 5, 6].map(count => `<option>${count}</option>`).join('')}</select></div>
                 </div>
                 <label class="check"><input type="checkbox" id="paperBold" checked><span ${L('અક્ષર ઘાટા કરો (દૂરથી સારા દેખાય)', 'Darker letters (easier to read from far)')}></span></label>
                 <p class="note" id="paperEmpty" ${L('પેપર જોવા ઉપરથી પ્રશ્નો પસંદ કરો.', 'Pick questions above to see the paper.')}></p>
@@ -103,7 +103,7 @@ export function mount(root) {
 
     /* ---------- Saving, undo and redo ---------- */
     let saving = null;
-    const settings = ['Way', 'Columns', 'Title', 'Shape', 'Screens', 'Size'];
+    const settings = ['Way', 'Columns', 'Title', 'Shape', 'Screens', 'Sheets'];
     function remember() {
         clearTimeout(saving);
         saving = setTimeout(saveNow, 300);
@@ -251,7 +251,7 @@ export function mount(root) {
 
     /* ---------- The paper ---------- */
     let plan = null, sheet = 0, timer = null, drawing = 0;
-    const makePlan = (shape = el('Shape').value) => arrange(inOrder(chosen.values()), el('Title').value, shape, Number(el('Screens').value), Number(el('Size').value));
+    const makePlan = (shape = el('Shape').value) => arrange(inOrder(chosen.values()), el('Title').value, shape, Number(el(shape === 'a4' ? 'Sheets' : 'Screens').value));
     function preview() {
         clearTimeout(timer);
         timer = setTimeout(drawPreview, 250);
@@ -259,7 +259,7 @@ export function mount(root) {
     async function drawPreview() {
         const mine = ++drawing, isBoard = el('Shape').value === 'board';
         el('ScreensBox').hidden = !isBoard;
-        el('SizeBox').hidden = isBoard;
+        el('SheetsBox').hidden = isBoard;
         el('Empty').hidden = chosen.size > 0;
         el('Ready').hidden = chosen.size === 0;
         if (!chosen.size || !pdf) return;
@@ -278,6 +278,7 @@ export function mount(root) {
             el('Preview').getContext('2d').drawImage(canvas, 0, 0);
             // On one screen many questions become too small to read from the back of the room
             if (isBoard && plan.scale < 0.85 && el('Screens').value !== '10') say(el('Status'), 'અક્ષર નાના છે. છેલ્લી પાટલી સુધી વંચાય તે માટે ઉપર screen ની સંખ્યા વધારો.', 'The letters are small. Choose more screens above so that the last row can read them.');
+            else if (!isBoard && plan.scale < 0.7) say(el('Status'), 'અક્ષર નાના છે. વધુ A4 પેજ પસંદ કરો અથવા "આપોઆપ" રાખો.', 'The letters are small. Choose more A4 pages, or "Automatic".');
             else clearStatus(el('Status'));
         } catch (error) {
             console.error(error);
@@ -286,7 +287,7 @@ export function mount(root) {
     }
     el('Less').addEventListener('click', () => { sheet--; drawPreview(); });
     el('More').addEventListener('click', () => { sheet++; drawPreview(); });
-    ['Title', 'Shape', 'Screens', 'Size', 'Bold'].forEach(name => el(name).addEventListener('input', () => { preview(); remember(); }));
+    ['Title', 'Shape', 'Screens', 'Sheets', 'Bold'].forEach(name => el(name).addEventListener('input', () => { preview(); remember(); }));
 
     const fileName = ending => `${safeFileName(baseName(file))}-${ending}`;
     // A board picture is as sharp as a 4K screen, a sheet of paper has 250 dots per inch
