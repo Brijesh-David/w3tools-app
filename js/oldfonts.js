@@ -105,4 +105,4 @@ export function guess(text) {
 }
 
 // In the C-DAC fonts ર sits on an invisible letter (the soft hyphen), which many programs drop while copying
-export const lostRa = (text, id) => id === 'gist' && !text.includes('\u00AD') && (text.match(/É/g) || []).length > 12;
+export const lostRa = (text, id) => id === 'gist' && !text.includes('\u00AD') && (text.match(/É/g) || []).length > 7;
