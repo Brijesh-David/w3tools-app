@@ -44,7 +44,7 @@ function flow(groups, room, titleRoom, columns) {
 }
 
 // Board: the largest letters with which everything fits on the wanted number of screens. A4: letters of normal size.
-function arrangeRun(parts, title, shapeName, screens, size) {
+export function arrange(parts, title, shapeName, screens, size = 1) {
     const shape = SHAPES[shapeName], wide = shape.width - 2 * shape.margin, high = shape.height - 2 * shape.margin;
     const groups = group(parts), content = Math.max(60, ...parts.map(part => part.right - part.left)), lines = title.trim() ? title.trim().split('\n').length : 0, titleRoom = lines ? lines * TITLE * 1.5 + 5 : 0;
     const attempt = (columns, scale) => ({ columns, scale, ...flow(groups, high / scale, titleRoom, columns) });
@@ -93,24 +93,9 @@ function darken(canvas) {
     context.drawImage(canvas, 0, 0);
 }
 
-// The whole paper. With `apart` every page of the question bank starts a new page; what goes on from the page before stays with its question.
-export function arrange(parts, title, shapeName, screens, size = 1, apart = false) {
-    const runs = [];
-    for (const part of parts) {
-        const run = runs.at(-1);
-        if (!run || (apart && part.page !== run.page && !part.goesOn && !(run.goesOn === part.page && part.kind === 'more'))) runs.push({ page: part.page, parts: [part] });
-        else {
-            run.parts.push(part);
-            if (part.goesOn) run.goesOn = part.page;
-        }
-    }
-    const plans = runs.map((run, index) => arrangeRun(run.parts, index ? '' : title, shapeName, screens, size));
-    return { shape: SHAPES[shapeName], scale: Math.min(...plans.map(plan => plan.scale)), pages: plans.reduce((sum, plan) => sum + plan.pages, 0), places: plans.flatMap(plan => Array.from({ length: plan.pages }, (_, page) => ({ plan, page }))) };
-}
-
 // Draws one page of a layout: sharpness is in dots per point of the finished page
-export async function drawLayout(pdf, layout, number, sharpness, bold) {
-    const { plan, page: only } = layout.places[number], { shape, scale } = plan, wanted = plan.spots.filter(spot => spot.page === only);
+export async function drawLayout(pdf, plan, only, sharpness, bold) {
+    const { shape, scale } = plan, wanted = plan.spots.filter(spot => spot.page === only);
     const { canvas, context } = makeCanvas(shape.width * sharpness, shape.height * sharpness), factor = scale * sharpness, titleRoom = only ? 0 : plan.titleRoom * scale;
     if (only === 0 && plan.title) {
         const words = drawWords(plan.title, { bold: true, centre: true }), size = TITLE * factor / words.em;

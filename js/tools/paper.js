@@ -64,8 +64,7 @@ export function mount(root) {
                 <label for="paperTitle" ${L('પેપરનું મથાળું (જરૂરી નથી)', 'Title of the paper (optional)')}></label>
                 <textarea id="paperTitle" rows="2" maxlength="300" ${LA('placeholder', 'જેમ કે: એકમ કસોટી – વિજ્ઞાન, ધોરણ 9, ગુણ 25', 'For example: Unit test – Science, Class 9, Marks 25')}></textarea>
                 <div class="fields paper-options">
-                    <div><label for="paperShape" ${L('શાના માટે?', 'What is it for?')}></label><select id="paperShape"><option value="board" ${L('Smart board (આડું)', 'Smart board (wide)')}></option><option value="a4" ${L('A4 કાગળ (print)', 'A4 paper (print)')}></option></select></div>
-                    <div><label for="paperApart" ${L('પેજ કેવી રીતે પાડવાં?', 'How should pages be made?')}></label><select id="paperApart"><option value="" ${L('સળંગ, જગ્યા પ્રમાણે', 'One after the other, as they fit')}></option><option value="yes" ${L('પ્રશ્ન બેંકના દરેક પાનાનું અલગ પેજ', 'A separate page for each page of the question bank')}></option></select></div>
+                    <div><label for="paperShape" ${L('પેજનું માપ', 'Page size')}></label><select id="paperShape"><option value="a4" ${L('A4 પેજ (print, PDF, PNG)', 'A4 pages (print, PDF, PNG)')}></option><option value="board" ${L('Smart board ના માપનું (આડું)', 'Size of a smart board (wide)')}></option></select></div>
                     <div id="paperScreensBox"><label for="paperScreens" ${L('કેટલી screen માં? (વધુ screen = મોટા અક્ષર)', 'On how many screens? (more screens, larger letters)')}></label><select id="paperScreens">${[1, 2, 3, 4, 5, 6, 8, 10].map(count => `<option>${count}</option>`).join('')}</select></div>
                     <div id="paperSizeBox" hidden><label for="paperSize" ${L('અક્ષર', 'Letters')}></label><select id="paperSize"><option value="0.75" ${L('નાના (2 કૉલમ)', 'Small (2 columns)')}></option><option value="1" selected ${L('સામાન્ય', 'Normal')}></option><option value="1.3" ${L('મોટા', 'Large')}></option></select></div>
                 </div>
@@ -104,7 +103,7 @@ export function mount(root) {
 
     /* ---------- Saving, undo and redo ---------- */
     let saving = null;
-    const settings = ['Way', 'Columns', 'Title', 'Shape', 'Apart', 'Screens', 'Size'];
+    const settings = ['Way', 'Columns', 'Title', 'Shape', 'Screens', 'Size'];
     function remember() {
         clearTimeout(saving);
         saving = setTimeout(saveNow, 300);
@@ -113,7 +112,7 @@ export function mount(root) {
         clearTimeout(saving);
         saving = null;
         if (!file) return;
-        save('state', { chosen: [...chosen.values()], current, bold: el('Bold').checked, ...Object.fromEntries(settings.map(name => [name, el(name).value])) })
+        save('state', { version: 2, chosen: [...chosen.values()], current, bold: el('Bold').checked, ...Object.fromEntries(settings.map(name => [name, el(name).value])) })
             .catch(error => console.warn('The work could not be saved:', error));
     }
     addEventListener('pagehide', () => { if (saving) saveNow(); });
@@ -252,7 +251,7 @@ export function mount(root) {
 
     /* ---------- The paper ---------- */
     let plan = null, sheet = 0, timer = null, drawing = 0;
-    const makePlan = (shape = el('Shape').value) => arrange(inOrder(chosen.values()), el('Title').value, shape, Number(el('Screens').value), Number(el('Size').value), Boolean(el('Apart').value));
+    const makePlan = (shape = el('Shape').value) => arrange(inOrder(chosen.values()), el('Title').value, shape, Number(el('Screens').value), Number(el('Size').value));
     function preview() {
         clearTimeout(timer);
         timer = setTimeout(drawPreview, 250);
@@ -287,7 +286,7 @@ export function mount(root) {
     }
     el('Less').addEventListener('click', () => { sheet--; drawPreview(); });
     el('More').addEventListener('click', () => { sheet++; drawPreview(); });
-    ['Title', 'Shape', 'Apart', 'Screens', 'Size', 'Bold'].forEach(name => el(name).addEventListener('input', () => { preview(); remember(); }));
+    ['Title', 'Shape', 'Screens', 'Size', 'Bold'].forEach(name => el(name).addEventListener('input', () => { preview(); remember(); }));
 
     const fileName = ending => `${safeFileName(baseName(file))}-${ending}`;
     // A board picture is as sharp as a 4K screen, a sheet of paper has 250 dots per inch
@@ -406,6 +405,7 @@ export function mount(root) {
         chosen = new Map((state?.chosen || []).map(part => [part.key, part]));
         if (state) {
             settings.forEach(name => { if (state[name] !== undefined) el(name).value = state[name]; });
+            if (state.version !== 2) el('Shape').value = 'a4'; // saved before A4 became the usual size
             el('Bold').checked = state.bold;
         } else el('Title').value = '';
         el('Page').replaceChildren(...Array.from({ length: pdf.numPages }, (_, index) => new Option(index + 1, index + 1)));
